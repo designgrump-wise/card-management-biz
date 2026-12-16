@@ -121,6 +121,7 @@ export function getCardDetails(
     id: card.detailId,
     subscriptionId: card.id,
     title: card.name,
+    lastFour: card.lastFour,
     type: 'digital',
     status: 'active',
     holder,

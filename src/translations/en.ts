@@ -289,6 +289,7 @@ const en = {
   'cards.teamSpendingLimitsSub': 'See how much each team member can spend and withdraw overall, and on each card.',
   'cards.teamCardCount': '{count} team cards',
   'cards.searchPlaceholder': 'Team member, status',
+  'cards.vendor': 'Vendor',
   'cards.cardholder': 'Cardholder',
   'cards.card': 'Card',
   'cards.status': 'Status',

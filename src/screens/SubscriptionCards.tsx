@@ -13,6 +13,15 @@ const limitFormatter = new Intl.NumberFormat('en-GB', {
   maximumFractionDigits: 0,
 })
 
+function SubscriptionField({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="subscription-cards__field">
+      <span className="subscription-cards__field-label">{label}</span>
+      <span className="subscription-cards__strong">{value}</span>
+    </div>
+  )
+}
+
 function SubscriptionLimit({ card, detail = false }: { card: CardDetail; detail?: boolean }) {
   const { t } = useLanguage()
   const id = `subscription-limit-${detail ? 'detail-' : ''}${card.id}`
@@ -38,6 +47,8 @@ export function SubscriptionCards({
 }) {
   const { t } = useLanguage()
   const subscriptionCards = cards.filter((card) => card.subscriptionId)
+  const vendorLabel = t('cards.vendor')
+  const cardholderLabel = t('cards.cardholder')
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null)
   const selectedCard = subscriptionCards.find((card) => card.id === selectedCardId) ?? null
 
@@ -54,6 +65,8 @@ export function SubscriptionCards({
         data={{
           headers: [
             { header: t('cards.card') },
+            { header: vendorLabel },
+            { header: cardholderLabel },
             { header: t('cards.status') },
             { header: t('cards.limits') },
           ],
@@ -67,10 +80,23 @@ export function SubscriptionCards({
                     <SubscriptionCardArtwork size="medium" merchant={card.vendor} />
                     <div className="subscription-cards__name">
                       <span className="subscription-cards__strong">{card.title}</span>
-                      <span className="subscription-cards__secondary">{card.vendor}</span>
+                      {card.lastFour && (
+                        <span className="subscription-cards__secondary">•••• {card.lastFour}</span>
+                      )}
                     </div>
                   </div>
                 ),
+              },
+              {
+                children: (
+                  <SubscriptionField
+                    label={vendorLabel}
+                    value={card.vendor || t('orderCard.summary.noLock')}
+                  />
+                ),
+              },
+              {
+                children: <SubscriptionField label={cardholderLabel} value={card.holder || '—'} />,
               },
               {
                 className: 'subscription-cards__cell--status',

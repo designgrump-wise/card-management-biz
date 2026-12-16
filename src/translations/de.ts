@@ -287,6 +287,7 @@ const de: Translations = {
   'cards.teamSpendingLimitsSub': 'Sieh, wie viel jedes Teammitglied insgesamt und pro Karte ausgeben und abheben kann.',
   'cards.teamCardCount': '{count} Team-Karten',
   'cards.searchPlaceholder': 'Teammitglied, Status',
+  'cards.vendor': 'Anbieter',
   'cards.cardholder': 'Karteninhaber',
   'cards.card': 'Karte',
   'cards.status': 'Status',

@@ -287,6 +287,7 @@ const es: Translations = {
   'cards.teamSpendingLimitsSub': 'Consulta cu\u00E1nto puede gastar y retirar cada miembro del equipo en total y en cada tarjeta.',
   'cards.teamCardCount': '{count} tarjetas del equipo',
   'cards.searchPlaceholder': 'Miembro del equipo, estado',
+  'cards.vendor': 'Proveedor',
   'cards.cardholder': 'Titular',
   'cards.card': 'Tarjeta',
   'cards.status': 'Estado',
