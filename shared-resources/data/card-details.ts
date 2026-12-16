@@ -24,8 +24,6 @@ export type CardDetail = {
   }[]
   vendor?: string
   subscriptionId?: string
-  artworkColor?: 'orange' | 'aqua' | 'dark-green'
-  artworkVariant?: 'business' | 'us-business'
   paymentDueThisWeek?: boolean
   fundingType?: 'credit'
   currency?: 'USD'

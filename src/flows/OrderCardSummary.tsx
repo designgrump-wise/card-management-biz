@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { AvatarLayout, AvatarView, Button, CardWidget } from '@transferwise/components'
 import { Edit, People } from '@transferwise/icons'
 import { CardholderAvatar } from '../components/CardholderAvatar'
-import { CardL, type CardLArtwork } from '../components/WiseCardArtwork'
+import { CardL, type OrderCardArtwork } from '../components/WiseCardArtwork'
 import { useLanguage } from '../context/Language'
 import {
   CARD_FORMAT_ICONS,
@@ -64,7 +64,7 @@ function SummaryWallet({
   walletCardRef,
   cardLift,
   onCardLiftComplete,
-}: WalletMotionProps & { artwork?: CardLArtwork; children: ReactNode }) {
+}: WalletMotionProps & { artwork?: OrderCardArtwork; children: ReactNode }) {
   const reduceMotion = useReducedMotion()
   const revealTransition = {
     duration: reduceMotion ? 0 : 0.4,
@@ -100,7 +100,11 @@ function SummaryWallet({
               <div className="absolute inset-0 -rotate-[2.02deg]">
                 <AnimatePresence initial={false}>
                   <motion.div
-                    key={`${artwork.format}:${artwork.src}:${artwork.tone ?? ''}`}
+                    key={
+                      artwork.format === 'subscription'
+                        ? artwork.format
+                        : `${artwork.format}:${artwork.src}:${artwork.tone ?? ''}`
+                    }
                     className="absolute inset-0"
                     initial={{ opacity: reduceMotion ? 1 : 0 }}
                     animate={{ opacity: 1 }}
@@ -153,7 +157,7 @@ type Props = WalletMotionProps & {
   type?: 'debit' | 'credit'
   use: CardUse | null
   format: 'digital' | 'physical' | null
-  artwork?: CardLArtwork
+  artwork?: OrderCardArtwork
   spendLimit?: string
   vendor?: string
   controls?: CardControls

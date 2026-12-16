@@ -1,0 +1,109 @@
+/* Figma 8762:1942. Each size uses its own artwork and proportions. */
+.subscription-card-art {
+  position: relative;
+  display: block;
+  flex: none;
+  align-self: center;
+  isolation: isolate;
+  color: var(--color-forest-green);
+  pointer-events: none;
+}
+
+.subscription-card-art__calendar {
+  position: absolute;
+  display: flex;
+  transform-origin: top left;
+}
+
+.subscription-card-art--large {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 298px;
+  aspect-ratio: 298 / 188;
+}
+
+/* Keep the shadow outside the rounded face so it also scales in the order preview. */
+.subscription-card-art--large::before,
+.subscription-card-art--large::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+}
+
+.subscription-card-art--large::before {
+  inset: -3.72% -11.74% -65.43%;
+  background: url('/assets/card-details/87375.svg') center / 100% 100% no-repeat;
+  transform: scaleX(-1);
+}
+
+.subscription-card-art--large::after {
+  inset: 0;
+  border-radius: 3.356% / 5.319%;
+  background:
+    url('/assets/subscription-card-variants/flag.png') right 6.1cqw top 5.84cqw / 12.92% auto no-repeat,
+    url('/assets/subscription-card-variants/face.png') center / cover no-repeat #d4e5c8;
+}
+
+.subscription-card-art--large .subscription-card-art__calendar {
+  top: 7.014%;
+  left: 4.642%;
+  transform: scale(calc(23 / 24));
+}
+
+@supports (transform: scale(calc(1cqw / 1px))) {
+  .subscription-card-art--large .subscription-card-art__calendar {
+    transform: scale(calc(7.718cqw / 24px));
+  }
+}
+
+.subscription-card-art__label {
+  position: absolute;
+  top: 13.13%;
+  left: 14.253%;
+  transform: translateY(-50%);
+  font: 600 3.6913cqw / 0.85 'Inter:Semi_Bold', var(--font-family, sans-serif);
+  letter-spacing: normal;
+}
+
+.subscription-card-art--medium {
+  width: 64px;
+  height: 42px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #fafafa -14.104%, #daecce 52.424%, #bcd8aa 109.39%, #8cb96f 151.5%);
+  box-shadow:
+    inset 0 0 0.4px #00000080,
+    inset 0 -0.6px 0.6px #0000001a,
+    inset 0 0 0.4px #ffffff66,
+    inset 0 -0.6px 0.6px #ffffff4d;
+}
+
+.subscription-card-art--medium::after {
+  content: '';
+  position: absolute;
+  inset: 58.92% -26.77% -6.39% -40.23%;
+  background: black;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  filter: blur(9px);
+}
+
+.subscription-card-art--medium .subscription-card-art__calendar {
+  top: 5px;
+  left: 5px;
+  transform: scale(calc(17.426 / 24));
+}
+
+.subscription-card-art__flag {
+  position: absolute;
+  display: flex;
+  top: 5.33px;
+  right: 5.33px;
+  opacity: 0.25;
+}
+
+.subscription-card-art--small {
+  width: 20px;
+  height: 14px;
+  background: url('/assets/subscription-card-variants/small.png') center / contain no-repeat;
+}

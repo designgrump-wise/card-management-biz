@@ -15,6 +15,7 @@ import { usePrototypeNames } from '../context/PrototypeNames'
 import { GROUP_IDS } from '@shared/data/account-registry'
 import { companyStaff } from '@shared/data/company-staff'
 import { davidListerAvatar } from '@shared/data/user-avatars'
+import type { OrderCardArtwork } from '../components/WiseCardArtwork'
 import { cardholderAvatarBackground } from '../components/CardholderAvatar'
 import { useVisibleAccounts } from '../hooks/useAccountRegistry'
 import { useActiveJars } from '../hooks/useDatasetData'
@@ -273,7 +274,7 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
           })
         : t('orderCard.label.card', { name: cardholderNames })
   const cardLabel = (isSubscription && customLabel?.trim()) || suggestedLabel
-  const visibleSteps = ORDER_STEPS.filter((step) => step !== 'design' || isSelf)
+  const visibleSteps = ORDER_STEPS.filter((step) => step !== 'design' || (isSelf && !isSubscription))
   const stepIndex = visibleSteps.indexOf(activeStep)
   const steps = visibleSteps.map((step) => ({ label: t(STEP_LABELS[step]) }))
   const titleKeys = {
@@ -317,7 +318,12 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
           physicalDesign: teamPhysicalDesign ?? DEFAULT_SELF_DESIGN.physicalDesign,
         }
       : undefined
-  const summaryArtwork = previewDesign ? selfCardArtwork(cardFormat, previewDesign) : undefined
+  const summaryArtwork: OrderCardArtwork | undefined =
+    isSubscription && hasReached('use')
+      ? { format: 'subscription' }
+      : previewDesign
+        ? selfCardArtwork(cardFormat, previewDesign)
+        : undefined
 
   useLayoutEffect(() => {
     const list = listRef.current

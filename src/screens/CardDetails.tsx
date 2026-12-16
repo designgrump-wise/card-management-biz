@@ -13,10 +13,7 @@ import { cardDetailTransactions, type CardDetail } from '@shared/data/card-detai
 import { formatCardMoney } from '@shared/data/credit-account'
 import { CardLimitProgress } from '../components/CardLimitProgress'
 import { CardLimitModal } from '../components/CardLimitModal'
-import {
-  SubscriptionCardArtwork,
-  getSubscriptionCardColor,
-} from '../components/SubscriptionCardArtwork'
+import { SubscriptionCardArtwork } from '../components/SubscriptionCardArtwork'
 import { TransactionAvatarContent } from '../components/TransactionAvatarContent'
 import { useLanguage } from '../context/Language'
 import './CardDetails.css'
@@ -135,13 +132,11 @@ export function CardDetails({
       <div className="card-detail__layout">
         <CardContainer className="card-detail__hero" spotlight="active">
           <div className={`card-detail__artwork${frozen ? ' card-detail__artwork--frozen' : ''}`}>
-            <img className="card-detail__shadow" src={assets.shadow} alt="" />
+            {!card.subscriptionId && (
+              <img className="card-detail__shadow" src={assets.shadow} alt="" />
+            )}
             {card.subscriptionId ? (
-              <SubscriptionCardArtwork
-                merchant={card.vendor}
-                color={card.artworkColor ?? getSubscriptionCardColor(card.id)}
-                variant={card.artworkVariant}
-              />
+              <SubscriptionCardArtwork merchant={card.vendor} />
             ) : card.image ? (
               <img
                 className="card-detail__card-image"
@@ -494,7 +489,10 @@ export function CardDetails({
                 </p>
                 <dl>
                   <dt>Card</dt>
-                  <dd>•••• {card.lastFour ?? '4829'}</dd>
+                  <dd className="flex items-center gap-2">
+                    {card.subscriptionId && <SubscriptionCardArtwork size="small" />}
+                    <span>•••• {card.lastFour ?? '4829'}</span>
+                  </dd>
                   <dt>Status</dt>
                   <dd>Completed</dd>
                   <dt>Receipt</dt>

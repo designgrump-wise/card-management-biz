@@ -12,7 +12,7 @@
     "@react-three/drei": "9.122.0",
     "@react-three/fiber": "8.18.0",
     "@transferwise/formatting": "^2.13.5",
-    "@transferwise/icons": "^4.1.0",
+    "@transferwise/icons": "^4.8.0",
     "@transferwise/neptune-tokens": "^8.20.3",
     "@transferwise/neptune-validation": "^3.3.3",
     "@wise/art": "2.32.0",

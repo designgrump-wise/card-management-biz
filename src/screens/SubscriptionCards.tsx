@@ -2,10 +2,7 @@ import { useState } from 'react'
 import { Modal, Table } from '@transferwise/components'
 import { getCardStatus, type CardDetail } from '@shared/data/card-details'
 import { useLanguage } from '../context/Language'
-import {
-  SubscriptionCardArtwork,
-  getSubscriptionCardColor,
-} from '../components/SubscriptionCardArtwork'
+import { SubscriptionCardArtwork } from '../components/SubscriptionCardArtwork'
 import { SubscriptionOverview } from '../components/SubscriptionOverview'
 import { CardLimitProgress } from '../components/CardLimitProgress'
 import './SubscriptionCards.css'
@@ -67,12 +64,7 @@ export function SubscriptionCards({
                 className: 'subscription-cards__cell--identity',
                 children: (
                   <div className="subscription-cards__identity">
-                    <SubscriptionCardArtwork
-                      size="medium"
-                      merchant={card.vendor}
-                      color={card.artworkColor ?? getSubscriptionCardColor(card.id)}
-                      variant={card.artworkVariant}
-                    />
+                    <SubscriptionCardArtwork size="medium" merchant={card.vendor} />
                     <div className="subscription-cards__name">
                       <span className="subscription-cards__strong">{card.title}</span>
                       <span className="subscription-cards__secondary">{card.vendor}</span>
@@ -113,12 +105,7 @@ export function SubscriptionCards({
           selectedCard && (
             <div className="subscription-cards__details">
               <div className="subscription-cards__identity">
-                <SubscriptionCardArtwork
-                  size="medium"
-                  merchant={selectedCard.vendor}
-                  color={selectedCard.artworkColor ?? getSubscriptionCardColor(selectedCard.id)}
-                  variant={selectedCard.artworkVariant}
-                />
+                <SubscriptionCardArtwork size="medium" merchant={selectedCard.vendor} />
                 <div className="subscription-cards__name">
                   <span className="subscription-cards__strong">{selectedCard.vendor}</span>
                   <span className="subscription-cards__secondary">

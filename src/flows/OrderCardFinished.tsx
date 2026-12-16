@@ -4,14 +4,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Image from '@/components/PrototypeImage'
 import { Button, IconButton, Modal } from '@transferwise/components'
 import { Check, Clock, Cross } from '@transferwise/icons'
-import { CardL, type CardLArtwork } from '../components/WiseCardArtwork'
+import { CardL, type OrderCardArtwork } from '../components/WiseCardArtwork'
 import { useLanguage } from '../context/Language'
 import { DEFAULT_SELF_DESIGN, selfCardArtwork } from './OrderCardDesign'
 
 type CardArtworkProps = {
   cardFormat: 'digital' | 'physical'
   cardType: 'debit' | 'credit'
-  artwork?: CardLArtwork
+  artwork?: OrderCardArtwork
 }
 
 const progressKeys = [
@@ -26,9 +26,11 @@ function CardArtwork({ cardFormat, cardType, artwork }: CardArtworkProps) {
   return (
     <div className="order-card-confirmation__card relative aspect-[298/188] w-full">
       <CardL artwork={artwork ?? selfCardArtwork(cardFormat, DEFAULT_SELF_DESIGN)} />
-      <span className="order-card-confirmation__entrance absolute bottom-3.5 left-[18px] text-[10px] leading-none font-semibold tracking-[0.12em] text-[#9fe870] uppercase">
-        {t(`orderCard.cardType.${cardType}`)}
-      </span>
+      {artwork?.format !== 'subscription' && (
+        <span className="order-card-confirmation__entrance absolute bottom-3.5 left-[18px] text-[10px] leading-none font-semibold tracking-[0.12em] text-[#9fe870] uppercase">
+          {t(`orderCard.cardType.${cardType}`)}
+        </span>
+      )}
     </div>
   )
 }
