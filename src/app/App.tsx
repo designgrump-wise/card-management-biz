@@ -670,7 +670,6 @@ function AppInner() {
   const isFluidLayout = !subPage && (
     activeNavItem === 'Card requests' ||
     activeNavItem === 'Expenses' ||
-    (accountType === 'business' && activeNavItem === 'Budgets') ||
     (accountType !== 'business' && activeNavItem === 'Cards')
   );
   const contentWidth = isBusinessCardPage ? cardWidth : isFluidLayout ? 'fluid' : 'standard';
