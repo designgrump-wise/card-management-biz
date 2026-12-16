@@ -32,10 +32,6 @@
   border-radius: var(--radius-large);
 }
 
-.order-card-stage [data-setup-section][inert] {
-  opacity: 0.4;
-}
-
 /* Keep the 1px CardContainer border inside the design's padding. */
 .order-card-setup .wds-card-widget {
   --CardContainer-padding-inline: calc(var(--size-16) - 1px);
@@ -104,8 +100,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .order-card-stage [data-setup-section] {
-    transition: opacity 180ms ease-out;
+  .order-card-setup__recommendation {
+    animation: order-card-fade-in 180ms ease-out;
   }
 }
 

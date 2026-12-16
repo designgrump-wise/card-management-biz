@@ -12,6 +12,7 @@ import {
 import { ArrowLeft, Search } from '@transferwise/icons'
 import { useLanguage } from '../context/Language'
 import { usePrototypeNames } from '../context/PrototypeNames'
+import { GROUP_IDS } from '@shared/data/account-registry'
 import { companyStaff } from '@shared/data/company-staff'
 import { davidListerAvatar } from '@shared/data/user-avatars'
 import type { OrderCardArtwork } from '../components/WiseCardArtwork'
@@ -24,7 +25,6 @@ import {
   chooseSetupOption,
   initialSetup,
   orderSteps,
-  setupProgress,
   type OrderStep,
   type SetupChoice,
 } from '../lib/order-card-setup'
@@ -32,7 +32,7 @@ import { OrderCardLimits, type SpendLimit } from './OrderCardLimits'
 import { OrderCardControls, type CardControls } from './OrderCardControls'
 import { OrderCardSummary } from './OrderCardSummary'
 import { OrderCardFinished } from './OrderCardFinished'
-import { CARD_USES, CardSetupChoices, type CardDesign } from './OrderCardChoices'
+import { CARD_USES, CardSetupChoices } from './OrderCardChoices'
 import { DEFAULT_SELF_DESIGN, OrderCardDesign, selfCardArtwork } from './OrderCardDesign'
 import './OrderCardFlow.css'
 
@@ -132,14 +132,12 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
   const jars = useActiveJars('business')
   const [query, setQuery] = useState('')
   const [selectedIds, setSelectedIds] = useState<string[]>([])
-  const [spendingAccountId, setSpendingAccountId] = useState<string | null>(null)
   const [activeStep, setActiveStep] = useState<OrderStep>('cardholder')
   const [finished, setFinished] = useState<{ fromWallet?: DOMRect } | null>(null)
   const [cardLift, setCardLift] = useState(0)
   const reduceMotion = useReducedMotion()
   const [setup, setSetup] = useState(initialSetup)
   const { type: cardType, use: cardUse, format: cardFormat } = setup
-  const [cardDesigns, setCardDesigns] = useState<CardDesign[]>([])
   const [selfDesign, setSelfDesign] = useState(DEFAULT_SELF_DESIGN)
   const [vendor, setVendor] = useState('')
   const [customLabel, setCustomLabel] = useState<string | null>(null)
@@ -215,7 +213,7 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
     })),
   ]
   const debitAccounts = spendingAccounts.filter((account) => !account.isCredit)
-  const debitAccount = debitAccounts.find((account) => account.id === spendingAccountId)
+  const debitAccount = debitAccounts.find((account) => account.id === setup.debitAccountId)
   const creditAccount = spendingAccounts.find((account) => account.isCredit)
   const selectedAccount = cardType === 'credit' ? creditAccount : debitAccount
   const singleMember = selectedMembers.length === 1 ? selectedMembers[0] : undefined
@@ -257,16 +255,24 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
   const limitsValid = limits.every(
     (limit) => Number.isFinite(Number(limit.amount)) && Number(limit.amount) > 0,
   )
-  const progress = setupProgress(setup, { isSelf, hasDebitAccount: !!debitAccount })
+  const showDesigns = !isSelf && cardFormat === 'physical'
   const setupComplete =
-    !progress.detailsLocked && !!selectedAccount && (!progress.showDesigns || cardDesigns.length > 0)
+    Boolean(cardUse && cardType && cardFormat && selectedAccount) &&
+    (!showDesigns || setup.designs.length > 0)
   const continueDisabled =
     !selectedMembers.length ||
     (activeStep !== 'cardholder' && !setupComplete) ||
     ((activeStep === 'limits' || activeStep === 'controls' || isReview) && !limitsValid)
 
   const chooseSetup = (choice: SetupChoice) => {
-    setSetup((current) => chooseSetupOption(current, choice))
+    const defaultAccount =
+      debitAccounts.find(({ id }) => id === GROUP_IDS.currentAccount) ?? debitAccounts[0]
+    setSetup((current) =>
+      chooseSetupOption(current, choice, {
+        defaultDebitAccountId: defaultAccount?.id ?? null,
+        creditAvailable: !!creditAccount,
+      }),
+    )
     if (choice.section === 'use' && choice.value !== cardUse) {
       setControls((current) => ({
         ...current,
@@ -286,7 +292,7 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
     ? selfDesign
     : {
         ...DEFAULT_SELF_DESIGN,
-        physicalDesign: cardDesigns.at(-1) ?? DEFAULT_SELF_DESIGN.physicalDesign,
+        physicalDesign: setup.designs.at(-1) ?? DEFAULT_SELF_DESIGN.physicalDesign,
       }
   const artwork: OrderCardArtwork | undefined = isSubscription
     ? { format: 'subscription' }
@@ -295,10 +301,6 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
       : undefined
 
   const toggleMember = (id: string) => {
-    if (selectedIds.length === 1 && selectedIds.includes(id)) {
-      setSpendingAccountId(null)
-      setActiveStep('cardholder')
-    }
     setSelectedIds((current) =>
       current.includes(id) ? current.filter((selectedId) => selectedId !== id) : [...current, id],
     )
@@ -342,9 +344,7 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
     setReuseSetup(reuse)
     setCustomLabel(null)
     if (reuse) return
-    setSpendingAccountId(null)
     setSetup(initialSetup)
-    setCardDesigns([])
     setSelfDesign(DEFAULT_SELF_DESIGN)
     setVendor('')
     setControls(DEFAULT_CONTROLS)
@@ -459,15 +459,10 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
                   <CardSetupChoices
                     cardholderCount={selectedMembers.length}
                     setup={setup}
-                    progress={progress}
                     onChoose={chooseSetup}
                     accounts={debitAccounts}
-                    accountId={debitAccount?.id ?? null}
-                    onAccountChange={setSpendingAccountId}
                     creditAvailable={Boolean(creditAccount)}
-                    designPermissions={
-                      isSelf ? undefined : { designs: cardDesigns, onChange: setCardDesigns }
-                    }
+                    showDesigns={showDesigns}
                   />
                 )}
                 {activeStep === 'design' && cardFormat && (

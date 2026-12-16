@@ -22,9 +22,9 @@ import { creditAccount } from '@shared/data/credit-account'
 import { useLanguage } from '../context/Language'
 import {
   suggestedFormats,
+  type CardDesign,
   type CardSetup,
   type SetupChoice,
-  type setupProgress,
 } from '../lib/order-card-setup'
 import { OrderCardSection } from './OrderCardSection'
 
@@ -69,8 +69,7 @@ export const CARD_USES = [
   },
 ] as const
 
-export type { CardUse } from '../lib/order-card-setup'
-export type CardDesign = 'standard' | 'signature'
+export type { CardUse, CardDesign } from '../lib/order-card-setup'
 export type SpendingAccount = {
   id: string
   label: string
@@ -229,39 +228,33 @@ function CardArtwork({ variant }: { variant: CardDesign }) {
 export function CardSetupChoices({
   cardholderCount,
   setup,
-  progress,
   onChoose,
   accounts,
-  accountId,
-  onAccountChange,
   creditAvailable,
-  designPermissions,
+  showDesigns,
 }: {
   cardholderCount: number
   setup: CardSetup
-  progress: ReturnType<typeof setupProgress>
   onChoose: (choice: SetupChoice) => void
   accounts: SpendingAccount[]
-  accountId: string | null
-  onAccountChange: (id: string | null) => void
   creditAvailable: boolean
-  designPermissions?: { designs: CardDesign[]; onChange: (designs: CardDesign[]) => void }
+  showDesigns: boolean
 }) {
   const { t } = useLanguage()
   const id = useId()
-  const { use, type, format } = setup
+  const { use, type, format, debitAccountId, designs } = setup
   const root = useRef<HTMLDivElement>(null)
-  const { typeLocked, formatLocked, showAccount, showDesigns, nextSection } = progress
-  const previousSection = useRef(nextSection)
+  const previous = useRef({ use, showDesigns })
 
   useLayoutEffect(() => {
-    if (previousSection.current === nextSection) return
-    previousSection.current = nextSection
-    if (!nextSection) return
-    root.current
-      ?.querySelector(`[data-setup-section="${nextSection}"]`)
-      ?.scrollIntoView({ block: 'nearest' })
-  }, [nextSection])
+    const before = previous.current
+    previous.current = { use, showDesigns }
+    if (!before.use && use) {
+      root.current?.querySelector('[data-setup-section="type"]')?.scrollIntoView({ block: 'nearest' })
+    } else if (before.use === use && !before.showDesigns && showDesigns) {
+      root.current?.querySelector('[data-setup-section="details"]')?.scrollIntoView({ block: 'nearest' })
+    }
+  }, [use, showDesigns])
 
   return (
     <div ref={root} className="order-card-setup flex flex-col gap-4">
@@ -303,123 +296,122 @@ export function CardSetupChoices({
         </div>
       </OrderCardSection>
 
-      <div data-setup-section="type" inert={typeLocked ? '' : undefined}>
-        <OrderCardSection titleId={`${id}-type`} title={t('orderCard.summaryAccount')}>
-          <div role="radiogroup" aria-labelledby={`${id}-type`} className={choiceGrid}>
-            {(['debit', 'credit'] as const).map((option) => (
-              <ListItem
-                key={option}
-                as="div"
-                title={t(`orderCard.cardType.${option}`)}
-                subtitle={t(`orderCard.cardType.${option}Description`)}
-                disabled={option === 'credit' && !creditAvailable}
-                control={
-                  <ListItem.Radio
-                    name="card-type"
-                    value={option}
-                    checked={type === option}
-                    onChange={() => onChoose({ section: 'type', value: option })}
-                  />
-                }
-              />
-            ))}
-          </div>
-          {showAccount && (
-            <div data-setup-section="account" className="mt-4">
-              <SpendingAccountPicker
-                accounts={accounts}
-                value={accountId}
-                onChange={onAccountChange}
-              />
-            </div>
-          )}
-        </OrderCardSection>
-      </div>
-
-      <div data-setup-section="format" inert={formatLocked ? '' : undefined}>
-        <OrderCardSection titleId={`${id}-format`} title={t('orderCard.cardFormatTitle')}>
-          <div role="radiogroup" aria-labelledby={`${id}-format`} className={choiceGrid}>
-            {formats.map((option) => (
-              <ListItem
-                key={option}
-                as="div"
-                disabled={use === 'subscriptions' && option === 'physical'}
-                title={
-                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    {t(`orderCard.format.${option}`)}
-                    {use && suggestedFormats[use] === option && (
-                      <Tag
-                        label={t('orderCard.format.recommended')}
-                        sentiment="proposition"
-                        size="small"
-                      />
-                    )}
-                  </span>
-                }
-                subtitle={t(`orderCard.format.${option}Description`)}
-                control={
-                  <ListItem.Radio
-                    name="card-format"
-                    value={option}
-                    checked={format === option}
-                    onChange={() => onChoose({ section: 'format', value: option })}
-                  />
-                }
-              />
-            ))}
-          </div>
-        </OrderCardSection>
-      </div>
-
-      {showDesigns && designPermissions && (
-        <div data-setup-section="details">
-          <OrderCardSection titleId={`${id}-design`} title={t('orderCard.cardDesignQuestion')}>
-            <div
-              role="group"
-              aria-labelledby={`${id}-design`}
-              className="grid grid-cols-1 gap-4 md:grid-cols-2"
-            >
-              {(['standard', 'signature'] as const).map((design) => {
-                const checked = designPermissions.designs.includes(design)
-                return (
+      {use && (
+        <div className="order-card-setup__recommendation flex flex-col gap-4">
+          <div data-setup-section="type">
+            <OrderCardSection titleId={`${id}-type`} title={t('orderCard.summaryAccount')}>
+              <div role="radiogroup" aria-labelledby={`${id}-type`} className={choiceGrid}>
+                {(['debit', 'credit'] as const).map((option) => (
                   <ListItem
-                    key={design}
+                    key={option}
                     as="div"
+                    title={t(`orderCard.cardType.${option}`)}
+                    subtitle={t(`orderCard.cardType.${option}Description`)}
+                    disabled={option === 'credit' && !creditAvailable}
+                    control={
+                      <ListItem.Radio
+                        name="card-type"
+                        value={option}
+                        checked={type === option}
+                        onChange={() => onChoose({ section: 'type', value: option })}
+                      />
+                    }
+                  />
+                ))}
+              </div>
+              {type === 'debit' && (
+                <div className="mt-4">
+                  <SpendingAccountPicker
+                    key={use}
+                    accounts={accounts}
+                    value={debitAccountId}
+                    onChange={(value) => onChoose({ section: 'account', value })}
+                  />
+                </div>
+              )}
+            </OrderCardSection>
+          </div>
+
+          <div data-setup-section="format">
+            <OrderCardSection titleId={`${id}-format`} title={t('orderCard.cardFormatTitle')}>
+              <div role="radiogroup" aria-labelledby={`${id}-format`} className={choiceGrid}>
+                {formats.map((option) => (
+                  <ListItem
+                    key={option}
+                    as="div"
+                    disabled={use === 'subscriptions' && option === 'physical'}
                     title={
-                      <span className="flex flex-wrap items-center gap-3">
-                        <CardArtwork variant={design} />
-                        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                          {t(`orderCard.design.${design}`)}
+                      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        {t(`orderCard.format.${option}`)}
+                        {suggestedFormats[use] === option && (
                           <Tag
-                            label={t(
-                              design === 'standard'
-                                ? 'orderCard.free'
-                                : 'orderCard.design.signaturePrice',
-                            )}
+                            label={t('orderCard.format.recommended')}
+                            sentiment="proposition"
                             size="small"
                           />
-                        </span>
+                        )}
                       </span>
                     }
+                    subtitle={t(`orderCard.format.${option}Description`)}
                     control={
-                      <ListItem.Checkbox
-                        name="card-design"
-                        value={design}
-                        checked={checked}
-                        onChange={() =>
-                          designPermissions.onChange(
-                            checked
-                              ? designPermissions.designs.filter((item) => item !== design)
-                              : [...designPermissions.designs, design],
-                          )
-                        }
+                      <ListItem.Radio
+                        name="card-format"
+                        value={option}
+                        checked={format === option}
+                        onChange={() => onChoose({ section: 'format', value: option })}
                       />
                     }
                   />
-                )
-              })}
+                ))}
+              </div>
+            </OrderCardSection>
+          </div>
+
+          {showDesigns && (
+            <div data-setup-section="details">
+              <OrderCardSection titleId={`${id}-design`} title={t('orderCard.cardDesignQuestion')}>
+                <div
+                  role="group"
+                  aria-labelledby={`${id}-design`}
+                  className="grid grid-cols-1 gap-4 md:grid-cols-2"
+                >
+                  {(['standard', 'signature'] as const).map((design) => {
+                    const checked = designs.includes(design)
+                    return (
+                      <ListItem
+                        key={design}
+                        as="div"
+                        title={
+                          <span className="flex flex-wrap items-center gap-3">
+                            <CardArtwork variant={design} />
+                            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                              {t(`orderCard.design.${design}`)}
+                              <Tag
+                                label={t(
+                                  design === 'standard'
+                                    ? 'orderCard.free'
+                                    : 'orderCard.design.signaturePrice',
+                                )}
+                                size="small"
+                              />
+                            </span>
+                          </span>
+                        }
+                        control={
+                          <ListItem.Checkbox
+                            name="card-design"
+                            value={design}
+                            checked={checked}
+                            onChange={() => onChoose({ section: 'design', value: design })}
+                          />
+                        }
+                      />
+                    )
+                  })}
+                </div>
+              </OrderCardSection>
             </div>
-          </OrderCardSection>
+          )}
         </div>
       )}
     </div>

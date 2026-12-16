@@ -23,55 +23,76 @@ export const suggestedFormats = {
 } as const
 
 export type CardUse = keyof typeof suggestedFormats
+
+export type CardDesign = 'standard' | 'signature'
 export type CardSetup = {
   use: CardUse | null
   type: 'debit' | 'credit' | null
   format: 'digital' | 'physical' | null
+  debitAccountId: string | null
+  designs: CardDesign[]
 }
 
-export const initialSetup: CardSetup = { use: null, type: null, format: null }
+export const initialSetup: CardSetup = {
+  use: null,
+  type: null,
+  format: null,
+  debitAccountId: null,
+  designs: [],
+}
 
 export type SetupChoice =
   | { section: 'use'; value: CardUse }
   | { section: 'type'; value: NonNullable<CardSetup['type']> }
+  | { section: 'account'; value: string | null }
   | { section: 'format'; value: NonNullable<CardSetup['format']> }
+  | { section: 'design'; value: CardDesign }
 
-export function setupProgress(
-  setup: CardSetup,
-  { isSelf = false, hasDebitAccount = false }: { isSelf?: boolean; hasDebitAccount?: boolean } = {},
-) {
-  const typeLocked = !setup.use
-  const showAccount = setup.type === 'debit'
-  const needsAccount = showAccount && !hasDebitAccount
-  // Keep an explicitly chosen format editable while changing the spending account.
-  const formatLocked = typeLocked || !setup.type || (needsAccount && !setup.format)
-  const detailsLocked = formatLocked || !setup.format
-  const showDesigns = !detailsLocked && !isSelf && setup.format === 'physical'
-
-  let nextSection = null
-  if (setup.use && !setup.type) nextSection = 'type'
-  else if (needsAccount) nextSection = 'account'
-  else if (!formatLocked && !setup.format) nextSection = 'format'
-  else if (showDesigns) nextSection = 'details'
-
-  return { typeLocked, formatLocked, detailsLocked, showAccount, showDesigns, nextSection }
+type FundingOptions = {
+  defaultDebitAccountId: string | null
+  creditAvailable: boolean
 }
 
-export function chooseSetupOption(setup: CardSetup, choice: SetupChoice): CardSetup {
+export function chooseSetupOption(
+  setup: CardSetup,
+  choice: SetupChoice,
+  { defaultDebitAccountId, creditAvailable }: FundingOptions,
+): CardSetup {
   const { section, value } = choice
+  if (section === 'use') {
+    if (setup.use === value) return setup
+    // The format follows the new use. Keep any funding or design choices the user made.
+    const debitAccountId = setup.debitAccountId ?? defaultDebitAccountId
+    return {
+      use: value,
+      type: setup.type ?? (!debitAccountId && creditAvailable ? 'credit' : 'debit'),
+      debitAccountId,
+      format: suggestedFormats[value],
+      designs: setup.designs.length ? setup.designs : ['standard'],
+    }
+  }
+
+  if (!setup.use) return setup
   switch (section) {
-    case 'use':
-      // Keep explicit choices unless the new use makes the format unavailable.
+    case 'type':
+      if (value === 'credit' && !creditAvailable) return setup
+      return { ...setup, type: value }
+    case 'account':
+      return { ...setup, debitAccountId: value }
+    case 'format':
+      if (setup.use === 'subscriptions' && value === 'physical') return setup
       return {
         ...setup,
-        use: value,
-        format: value === 'subscriptions' && setup.format === 'physical' ? null : setup.format,
+        format: value,
+        designs: value === 'physical' && !setup.designs.length ? ['standard'] : setup.designs,
       }
-    case 'type':
-      return setup.use ? { ...setup, type: value } : setup
-    case 'format':
-      if (!setup.use || !setup.type) return setup
-      if (setup.use === 'subscriptions' && value === 'physical') return setup
-      return { ...setup, format: value }
+    case 'design':
+      if (setup.format !== 'physical') return setup
+      return {
+        ...setup,
+        designs: setup.designs.includes(value)
+          ? setup.designs.filter((design) => design !== value)
+          : [...setup.designs, value],
+      }
   }
 }

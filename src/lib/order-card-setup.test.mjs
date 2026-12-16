@@ -4,10 +4,11 @@ import {
   chooseSetupOption,
   initialSetup,
   orderSteps,
-  setupProgress,
 } from './order-card-setup.ts'
 
-const choose = (setup, section, value) => chooseSetupOption(setup, { section, value })
+const funding = { defaultDebitAccountId: 'current', creditAvailable: true }
+const choose = (setup, section, value, options = funding) =>
+  chooseSetupOption(setup, { section, value }, options)
 
 test('one setup step replaces type and use, with design only for eligible self orders', () => {
   const standard = ['cardholder', 'setup', 'limits', 'controls', 'review']
@@ -19,71 +20,72 @@ test('one setup step replaces type and use, with design only for eligible self o
   ])
 })
 
-test('a fresh setup starts blank and each answer unlocks only the next section', () => {
-  assert.deepEqual(initialSetup, { use: null, type: null, format: null })
-  const locks = (setup, hasDebitAccount = false) => {
-    const { typeLocked, formatLocked, detailsLocked } = setupProgress(setup, { hasDebitAccount })
-    return [typeLocked, formatLocked, detailsLocked]
-  }
-  assert.deepEqual(locks(initialSetup), [true, true, true])
-  assert.equal(setupProgress(initialSetup).showAccount, false)
+test('a new order waits for a use before applying any recommendations', () => {
+  assert.deepEqual(initialSetup, {
+    use: null,
+    type: null,
+    format: null,
+    debitAccountId: null,
+    designs: [],
+  })
   assert.equal(choose(initialSetup, 'type', 'credit'), initialSetup)
   assert.equal(choose(initialSetup, 'format', 'physical'), initialSetup)
-
-  const use = choose(initialSetup, 'use', 'everyday')
-  assert.deepEqual(locks(use), [false, true, true])
-  assert.equal(use.type, null)
-  assert.equal(setupProgress(use).nextSection, 'type')
-  assert.equal(choose(use, 'format', 'digital'), use)
-
-  const debit = choose(use, 'type', 'debit')
-  assert.equal(setupProgress(debit).showAccount, true)
-  assert.equal(setupProgress(debit).nextSection, 'account')
-  assert.equal(setupProgress(debit, { hasDebitAccount: true }).nextSection, 'format')
-  assert.deepEqual(locks(debit), [false, true, true])
-  assert.deepEqual(locks(debit, true), [false, false, true])
-  assert.equal(debit.format, null)
-  const digital = choose(debit, 'format', 'digital')
-  assert.deepEqual(locks(digital, true), [false, false, false])
-  // Editing the account does not lock an already chosen format.
-  assert.equal(setupProgress(digital).formatLocked, false)
 })
 
-test('credit skips the account picker and physical cards still need team design choices', () => {
-  const travel = choose(initialSetup, 'use', 'travel')
-  const credit = choose(travel, 'type', 'credit')
-  const progress = setupProgress(credit)
-  assert.equal(progress.showAccount, false)
-  assert.equal(progress.nextSection, 'format')
-  assert.equal(progress.formatLocked, false)
-  assert.equal(progress.detailsLocked, true)
-  const physical = choose(credit, 'format', 'physical')
-  assert.equal(setupProgress(physical).showDesigns, true)
-  assert.equal(setupProgress(physical).nextSection, 'details')
-  assert.equal(setupProgress(physical, { isSelf: true }).showDesigns, false)
-  assert.equal(setupProgress(choose(physical, 'type', 'debit')).showAccount, true)
-})
-
-test('suggestions never select a format, even when digital is the only option', () => {
-  for (const use of ['everyday', 'online', 'travel', 'subscriptions', 'other']) {
-    const setup = choose(choose(initialSetup, 'use', use), 'type', 'debit')
-    assert.equal(setup.format, null)
-    assert.equal(setupProgress(setup, { hasDebitAccount: true }).detailsLocked, true)
-    assert.equal(choose(setup, 'format', 'digital').format, 'digital')
+test('each use selects the current account, debit and the suggested format together', () => {
+  const formats = {
+    everyday: 'digital',
+    online: 'digital',
+    subscriptions: 'digital',
+    travel: 'physical',
+    other: 'physical',
+  }
+  for (const [use, format] of Object.entries(formats)) {
+    const setup = choose(initialSetup, 'use', use)
+    assert.equal(setup.use, use)
+    assert.equal(setup.type, 'debit')
+    assert.equal(setup.debitAccountId, 'current')
+    assert.equal(setup.format, format)
+    if (format === 'physical') assert.deepEqual(setup.designs, ['standard'])
   }
 })
 
-test('edits keep compatible choices and clear an incompatible physical selection', () => {
-  const use = choose(initialSetup, 'use', 'travel')
-  const debit = choose(use, 'type', 'debit')
-  const physical = choose(debit, 'format', 'physical')
-  const online = choose(physical, 'use', 'online')
-  assert.equal(online.format, 'physical')
-  const subscription = choose(online, 'use', 'subscriptions')
-  assert.deepEqual(subscription, { use: 'subscriptions', type: 'debit', format: null })
+test('a changed use updates the format and keeps the chosen account or credit line', () => {
+  const digital = choose(initialSetup, 'use', 'everyday')
+  const group = choose(digital, 'account', 'design')
+  const travel = choose(group, 'use', 'travel')
+  assert.equal(travel.format, 'physical')
+  assert.equal(travel.debitAccountId, 'design')
+  const credit = choose(travel, 'type', 'credit')
+  const subscription = choose(credit, 'use', 'subscriptions')
+  assert.equal(subscription.type, 'credit')
+  assert.equal(subscription.format, 'digital')
   assert.equal(choose(subscription, 'format', 'physical'), subscription)
-  assert.equal(setupProgress(subscription, { hasDebitAccount: true }).showDesigns, false)
-  assert.equal(setupProgress(subscription, { hasDebitAccount: true }).detailsLocked, true)
-  const digital = choose(subscription, 'format', 'digital')
-  assert.equal(choose(digital, 'use', 'travel').format, 'digital')
+  assert.equal(choose(subscription, 'type', 'debit').debitAccountId, 'design')
+})
+
+test('manual edits survive revisiting the same use and switching between formats', () => {
+  const digital = choose(initialSetup, 'use', 'online')
+  const physical = choose(digital, 'format', 'physical')
+  assert.equal(choose(physical, 'use', 'online'), physical)
+  assert.deepEqual(physical.designs, ['standard'])
+  const empty = choose(physical, 'design', 'standard')
+  assert.deepEqual(empty.designs, [])
+  const signature = choose(empty, 'design', 'signature')
+  const edited = choose(signature, 'format', 'digital')
+  assert.deepEqual(choose(edited, 'format', 'physical').designs, ['signature'])
+  assert.deepEqual(choose(signature, 'use', 'travel').designs, ['signature'])
+  assert.equal(choose(physical, 'account', null).debitAccountId, null)
+  assert.deepEqual(initialSetup.designs, [])
+})
+
+test('recommendations respect the available funding options', () => {
+  const debitOnly = { defaultDebitAccountId: 'group', creditAvailable: false }
+  const debit = choose(initialSetup, 'use', 'online', debitOnly)
+  assert.equal(debit.debitAccountId, 'group')
+  assert.equal(choose(debit, 'type', 'credit', debitOnly), debit)
+  const creditOnly = { defaultDebitAccountId: null, creditAvailable: true }
+  const credit = choose(initialSetup, 'use', 'travel', creditOnly)
+  assert.equal(credit.type, 'credit')
+  assert.equal(credit.debitAccountId, null)
 })
