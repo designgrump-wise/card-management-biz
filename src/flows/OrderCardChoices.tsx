@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import Image from '@/components/PrototypeImage'
 import {
   AvatarView,
@@ -88,8 +88,8 @@ export type SpendingAccount = {
 
 const sectionChoice =
   'min-w-0 rounded-[var(--radius-medium)]! border-0! bg-[#fafafa]! p-0! shadow-none! before:inset-x-0! before:rounded-[inherit]! [&_.wds-list-item-gridWrapper]:block! [&_.wds-list-item-view]:flex! [&_.wds-list-item-view]:h-full [&_.wds-list-item-view]:items-center! [&_.wds-list-item-view]:gap-[var(--size-12)]! [&_.wds-list-item-view]:px-[var(--size-16)]! [&_.wds-list-item-view]:py-[var(--oc-choice-padding-y,var(--size-12))]! [&_.wds-list-item-media]:flex! [&_.wds-list-item-media]:shrink-0 [&_.wds-list-item-body]:block! [&_.wds-list-item-body]:min-w-0 [&_.wds-list-item-body]:flex-1'
-const choiceGrid = 'grid grid-cols-1 gap-4 md:grid-cols-[35fr_39fr]'
-const useGrid = 'grid max-w-[592px] grid-cols-1 gap-2 sm:grid-cols-2'
+const choiceGrid = 'grid grid-cols-1 gap-4 md:grid-cols-2'
+const useGrid = 'grid grid-cols-1 gap-2 sm:grid-cols-2'
 const featuredChoice = `${sectionChoice} has-checked:bg-[var(--color-background-neutral)]! [&_.wds-list-item-title]:font-semibold! [&_.wds-list-item-gridWrapper]:h-full`
 
 const accountBadges: Partial<Record<string, readonly [typeof General, string, string]>> = {
@@ -370,30 +370,18 @@ export function CardSetupChoices({
 }) {
   const { t } = useLanguage()
   const id = useId()
-  const { use, type, format, stage } = setup
+  const { use, type, format } = setup
   const [compare, setCompare] = useState<'type' | 'format' | null>(null)
   const root = useRef<HTMLDivElement>(null)
-  const previousStage = useRef(stage)
   const { typeLocked, formatLocked, detailsLocked, showAccount, showDesigns } = progress
+  const stage = typeLocked ? 'use' : formatLocked ? 'type' : detailsLocked ? 'format' : 'details'
+  const previousStage = useRef(stage)
 
   useLayoutEffect(() => {
     if (previousStage.current === stage) return
     previousStage.current = stage
     root.current?.querySelector(`[data-setup-section="${stage}"]`)?.scrollIntoView({ block: 'nearest' })
   }, [stage])
-
-  // A checked radio does not emit change when the user accepts the suggested choice.
-  const acceptDefault = (choice: SetupChoice) => (event: MouseEvent<HTMLDivElement>) => {
-    const { target } = event
-    if (
-      stage === choice.section &&
-      target instanceof HTMLInputElement &&
-      target.type === 'radio' &&
-      target.value === choice.value
-    ) {
-      onChoose(choice)
-    }
-  }
 
   const compareAction = (section: 'type' | 'format') => (
     <Button v2 size="sm" priority="tertiary" aria-haspopup="dialog" onClick={() => setCompare(section)}>
@@ -408,7 +396,6 @@ export function CardSetupChoices({
           role="radiogroup"
           aria-labelledby={`${id}-use`}
           className={useGrid}
-          onClick={acceptDefault({ section: 'use', value: use })}
         >
           {CARD_USES.map(({ id: option, icon: Icon, colors, labelKey }) => (
             <ListItem
@@ -449,7 +436,6 @@ export function CardSetupChoices({
             role="radiogroup"
             aria-labelledby={`${id}-type`}
             className={choiceGrid}
-            onClick={acceptDefault({ section: 'type', value: type })}
           >
             {(['debit', 'credit'] as const).map((option) => (
               <ListItem
@@ -483,7 +469,6 @@ export function CardSetupChoices({
             role="radiogroup"
             aria-labelledby={`${id}-format`}
             className={choiceGrid}
-            onClick={acceptDefault({ section: 'format', value: format })}
           >
             {formats.map((option) => (
               <ListItem
@@ -494,7 +479,7 @@ export function CardSetupChoices({
                 title={
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     {t(`orderCard.format.${option}`)}
-                    {suggestedFormats[use] === option && (
+                    {use && suggestedFormats[use] === option && (
                       <Tag
                         label={t('orderCard.format.recommended')}
                         sentiment="proposition"

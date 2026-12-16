@@ -27,20 +27,6 @@
   padding-top: 48px;
 }
 
-.order-card-flow__main[data-step="setup"] {
-  --oc-column: 656px;
-}
-
-.order-card-flow__main[data-step="setup"] .order-card-flow__footer {
-  display: flex;
-  justify-content: center;
-  padding-block: 16px;
-}
-
-.order-card-flow__main[data-step="setup"] .order-card-flow__footer > button {
-  max-width: 480px;
-}
-
 .order-card-stage [data-setup-section] {
   scroll-margin-block: 16px;
   border-radius: var(--radius-large);
@@ -426,7 +412,7 @@
 }
 
 @media (max-width: 767px) {
-  .order-card-flow__main[data-step="setup"] [data-setup-section],
+  .order-card-stage [data-setup-section],
   .order-card-account-picker .typeahead .dropdown.open .dropdown-menu {
     scroll-margin-bottom: 96px;
   }

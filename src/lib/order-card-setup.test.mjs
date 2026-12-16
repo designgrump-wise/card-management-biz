@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   chooseSetupOption,
-  confirmSetupSection,
   initialSetup,
   orderSteps,
   setupProgress,
@@ -20,49 +19,60 @@ test('one setup step replaces type and use, with design only for eligible self o
   ])
 })
 
-test('a radio choice and Continue both unlock exactly one new section', () => {
-  let setup = initialSetup
-  assert.equal(choose(setup, 'type', 'credit'), setup)
-  for (const [section, next] of [['use', 'type'], ['type', 'format'], ['format', 'details']]) {
-    assert.equal(setupProgress(setup, false).hasNextSection, true)
-    const selected = choose(setup, section, setup[section])
-    assert.deepEqual(selected, confirmSetupSection(setup))
-    assert.equal(selected.stage, next)
-    setup = selected
+test('a fresh setup starts blank and each answer unlocks only the next section', () => {
+  assert.deepEqual(initialSetup, { use: null, type: null, format: null })
+  const locks = (setup) => {
+    const { typeLocked, formatLocked, detailsLocked } = setupProgress(setup, false)
+    return [typeLocked, formatLocked, detailsLocked]
   }
-  const progress = setupProgress(setup, false)
-  assert.equal(progress.hasNextSection, false)
-  assert.equal(progress.showAccount, true)
-  assert.equal(progress.detailsLocked, false)
-  assert.equal(confirmSetupSection(setup), setup)
+  assert.deepEqual(locks(initialSetup), [true, true, true])
+  assert.equal(choose(initialSetup, 'type', 'credit'), initialSetup)
+  assert.equal(choose(initialSetup, 'format', 'physical'), initialSetup)
+
+  const use = choose(initialSetup, 'use', 'everyday')
+  assert.deepEqual(locks(use), [false, true, true])
+  assert.equal(use.type, null)
+  assert.equal(choose(use, 'format', 'digital'), use)
+
+  const debit = choose(use, 'type', 'debit')
+  assert.deepEqual(locks(debit), [false, false, true])
+  assert.equal(debit.format, null)
+  const digital = choose(debit, 'format', 'digital')
+  assert.deepEqual(locks(digital), [false, false, false])
+  assert.equal(setupProgress(digital, false).showAccount, true)
 })
 
-test('credit skips the account picker and still offers team physical designs', () => {
-  const type = choose(initialSetup, 'use', 'online')
-  assert.equal(choose(type, 'format', 'physical'), type)
-  const digital = choose(type, 'type', 'credit')
-  assert.equal(setupProgress(digital, false).showAccount, false)
-  assert.equal(setupProgress(digital, false).hasNextSection, false)
-  const travel = choose(digital, 'use', 'travel')
-  assert.equal(travel.format, 'physical')
-  assert.equal(setupProgress(travel, true).hasNextSection, false)
-  assert.equal(setupProgress(travel, false).hasNextSection, true)
-  const confirmed = confirmSetupSection(travel)
-  assert.equal(setupProgress(confirmed, false).showDesigns, true)
-  assert.equal(setupProgress(confirmed, true).showDesigns, false)
-  assert.equal(setupProgress(choose(confirmed, 'type', 'debit'), false).showAccount, true)
+test('credit skips the account picker and physical cards still need team design choices', () => {
+  const travel = choose(initialSetup, 'use', 'travel')
+  const credit = choose(travel, 'type', 'credit')
+  assert.equal(setupProgress(credit, false).showAccount, false)
+  assert.equal(setupProgress(credit, false).detailsLocked, true)
+  const physical = choose(credit, 'format', 'physical')
+  assert.equal(setupProgress(physical, false).showDesigns, true)
+  assert.equal(setupProgress(physical, true).showDesigns, false)
+  assert.equal(setupProgress(choose(physical, 'type', 'debit'), false).showAccount, true)
 })
 
-test('editing an unlocked choice preserves progress and subscriptions stay digital', () => {
-  const type = choose(initialSetup, 'use', 'travel')
-  const format = choose(type, 'type', 'debit')
-  const custom = choose(format, 'format', 'digital')
-  assert.deepEqual(choose(custom, 'use', 'travel'), custom)
-  const physical = choose(custom, 'format', 'physical')
-  const subscription = choose(physical, 'use', 'subscriptions')
-  assert.equal(subscription.stage, 'details')
-  assert.equal(subscription.format, 'digital')
+test('suggestions never select a format, even when digital is the only option', () => {
+  for (const use of ['everyday', 'online', 'travel', 'subscriptions', 'other']) {
+    const setup = choose(choose(initialSetup, 'use', use), 'type', 'debit')
+    assert.equal(setup.format, null)
+    assert.equal(setupProgress(setup, false).detailsLocked, true)
+    assert.equal(choose(setup, 'format', 'digital').format, 'digital')
+  }
+})
+
+test('edits keep compatible choices and clear an incompatible physical selection', () => {
+  const use = choose(initialSetup, 'use', 'travel')
+  const debit = choose(use, 'type', 'debit')
+  const physical = choose(debit, 'format', 'physical')
+  const online = choose(physical, 'use', 'online')
+  assert.equal(online.format, 'physical')
+  const subscription = choose(online, 'use', 'subscriptions')
+  assert.deepEqual(subscription, { use: 'subscriptions', type: 'debit', format: null })
   assert.equal(choose(subscription, 'format', 'physical'), subscription)
   assert.equal(setupProgress(subscription, false).showDesigns, false)
-  assert.equal(initialSetup.stage, 'use')
+  assert.equal(setupProgress(subscription, false).detailsLocked, true)
+  const digital = choose(subscription, 'format', 'digital')
+  assert.equal(choose(digital, 'use', 'travel').format, 'digital')
 })

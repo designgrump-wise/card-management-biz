@@ -4,14 +4,14 @@ import {
   AvatarView,
   Button,
   FlowNavigation,
+  IconButton,
   ListItem,
   SearchInput,
   Size,
 } from '@transferwise/components'
-import { Search } from '@transferwise/icons'
+import { ArrowLeft, Search } from '@transferwise/icons'
 import { useLanguage } from '../context/Language'
 import { usePrototypeNames } from '../context/PrototypeNames'
-import { GROUP_IDS } from '@shared/data/account-registry'
 import { companyStaff } from '@shared/data/company-staff'
 import { davidListerAvatar } from '@shared/data/user-avatars'
 import type { OrderCardArtwork } from '../components/WiseCardArtwork'
@@ -22,7 +22,6 @@ import type { TranslationKey } from '../translations/en'
 import {
   STEP_LABELS,
   chooseSetupOption,
-  confirmSetupSection,
   initialSetup,
   orderSteps,
   setupProgress,
@@ -133,14 +132,14 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
   const jars = useActiveJars('business')
   const [query, setQuery] = useState('')
   const [selectedIds, setSelectedIds] = useState<string[]>([])
-  const [spendingAccountId, setSpendingAccountId] = useState<string | null>(GROUP_IDS.currentAccount)
+  const [spendingAccountId, setSpendingAccountId] = useState<string | null>(null)
   const [activeStep, setActiveStep] = useState<OrderStep>('cardholder')
   const [finished, setFinished] = useState<{ fromWallet?: DOMRect } | null>(null)
   const [cardLift, setCardLift] = useState(0)
   const reduceMotion = useReducedMotion()
   const [setup, setSetup] = useState(initialSetup)
   const { type: cardType, use: cardUse, format: cardFormat } = setup
-  const [cardDesigns, setCardDesigns] = useState<CardDesign[]>(['standard'])
+  const [cardDesigns, setCardDesigns] = useState<CardDesign[]>([])
   const [selfDesign, setSelfDesign] = useState(DEFAULT_SELF_DESIGN)
   const [vendor, setVendor] = useState('')
   const [customLabel, setCustomLabel] = useState<string | null>(null)
@@ -258,14 +257,12 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
   const limitsValid = limits.every(
     (limit) => Number.isFinite(Number(limit.amount)) && Number(limit.amount) > 0,
   )
-  const formatValid =
-    (!isSubscription || cardFormat === 'digital') &&
-    (isSelf || cardFormat === 'digital' || cardDesigns.length > 0)
   const progress = setupProgress(setup, isSelf)
-  const confirmingChoice = activeStep === 'setup' && progress.hasNextSection
+  const setupComplete =
+    !progress.detailsLocked && !!selectedAccount && (!progress.showDesigns || cardDesigns.length > 0)
   const continueDisabled =
     !selectedMembers.length ||
-    (activeStep !== 'cardholder' && !confirmingChoice && (!selectedAccount || !formatValid)) ||
+    (activeStep !== 'cardholder' && !setupComplete) ||
     ((activeStep === 'limits' || activeStep === 'controls' || isReview) && !limitsValid)
 
   const chooseSetup = (choice: SetupChoice) => {
@@ -291,13 +288,15 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
         ...DEFAULT_SELF_DESIGN,
         physicalDesign: cardDesigns.at(-1) ?? DEFAULT_SELF_DESIGN.physicalDesign,
       }
-  const artwork: OrderCardArtwork = isSubscription
+  const artwork: OrderCardArtwork | undefined = isSubscription
     ? { format: 'subscription' }
-    : selfCardArtwork(cardFormat, design)
+    : cardFormat
+      ? selfCardArtwork(cardFormat, design)
+      : undefined
 
   const toggleMember = (id: string) => {
     if (selectedIds.length === 1 && selectedIds.includes(id)) {
-      setSpendingAccountId(GROUP_IDS.currentAccount)
+      setSpendingAccountId(null)
       setActiveStep('cardholder')
     }
     setSelectedIds((current) =>
@@ -311,19 +310,6 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
   }
   const continueFlow = () => {
     if (continueDisabled) return
-    if (activeStep === 'setup') {
-      const next = confirmSetupSection(setup)
-      setSetup(next)
-      if (confirmingChoice) {
-        requestAnimationFrame(() => {
-          const section = flowRef.current?.querySelector<HTMLElement>(
-            `[data-setup-section="${next.stage}"]`,
-          )
-          section?.focus({ preventScroll: true })
-        })
-        return
-      }
-    }
     setActiveStep(visibleSteps[stepIndex + 1])
   }
   const finishOrder = () => {
@@ -356,9 +342,9 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
     setReuseSetup(reuse)
     setCustomLabel(null)
     if (reuse) return
-    setSpendingAccountId(GROUP_IDS.currentAccount)
+    setSpendingAccountId(null)
     setSetup(initialSetup)
-    setCardDesigns(['standard'])
+    setCardDesigns([])
     setSelfDesign(DEFAULT_SELF_DESIGN)
     setVendor('')
     setControls(DEFAULT_CONTROLS)
@@ -370,7 +356,7 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
     <AvatarView size={40}>{initials}</AvatarView>
   )
 
-  if (finished) {
+  if (finished && cardType && cardFormat) {
     return (
       <OrderCardFinished
         cardFormat={cardFormat}
@@ -394,9 +380,14 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
         onClose={onClose}
         avatar={flowAvatar}
         onGoBack={goBack}
+        logo={
+          <IconButton size={40} priority="tertiary" aria-label={t('orderCard.back')} onClick={goBack}>
+            <ArrowLeft size={24} />
+          </IconButton>
+        }
       />
       {!isReview ? (
-        <div className="order-card-flow__main" data-step={activeStep}>
+        <div className="order-card-flow__main">
           <div key={activeStep} className="order-card-flow__main-inner">
             <div className="order-card-flow__heading">
               <div className="order-card-flow__heading-copy">
@@ -478,7 +469,7 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
                     }
                   />
                 )}
-                {activeStep === 'design' && (
+                {activeStep === 'design' && cardFormat && (
                   <OrderCardDesign
                     format={cardFormat}
                     design={selfDesign}
@@ -530,7 +521,7 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
                   size="lg"
                   priority="primary"
                   block
-                  disabled={continueDisabled || !selectedAccount || !limitsValid || !formatValid}
+                  disabled={continueDisabled || !setupComplete || !limitsValid}
                   onClick={() => setActiveStep('review')}
                 >
                   {t('orderCard.skipToReview')}
@@ -564,7 +555,7 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
                 members={selectedMembers}
                 cardLabel={cardLabel}
                 account={selectedAccount}
-                type={cardType}
+                type={cardType ?? undefined}
                 use={cardUse}
                 format={cardFormat}
                 spendLimit={limitSummary || undefined}

@@ -24,66 +24,46 @@ export const suggestedFormats = {
 
 export type CardUse = keyof typeof suggestedFormats
 export type CardSetup = {
-  use: CardUse
-  type: 'debit' | 'credit'
-  format: 'digital' | 'physical'
-  stage: 'use' | 'type' | 'format' | 'details'
+  use: CardUse | null
+  type: 'debit' | 'credit' | null
+  format: 'digital' | 'physical' | null
 }
 
-export const initialSetup: CardSetup = {
-  use: 'everyday',
-  type: 'debit',
-  format: suggestedFormats.everyday,
-  stage: 'use',
-}
+export const initialSetup: CardSetup = { use: null, type: null, format: null }
 
 export type SetupChoice =
   | { section: 'use'; value: CardUse }
-  | { section: 'type'; value: CardSetup['type'] }
-  | { section: 'format'; value: CardSetup['format'] }
-
-const nextSection = { use: 'type', type: 'format', format: 'details' } as const
+  | { section: 'type'; value: NonNullable<CardSetup['type']> }
+  | { section: 'format'; value: NonNullable<CardSetup['format']> }
 
 export function setupProgress(setup: CardSetup, isSelf: boolean) {
-  const showAccount = setup.type === 'debit'
-  const needsDesigns = !isSelf && setup.format === 'physical'
-  const typeLocked = setup.stage === 'use'
-  const formatLocked = typeLocked || setup.stage === 'type'
-  const detailsLocked = setup.stage !== 'details'
+  const typeLocked = !setup.use
+  const formatLocked = typeLocked || !setup.type
+  const detailsLocked = formatLocked || !setup.format
   return {
     typeLocked,
     formatLocked,
     detailsLocked,
-    showAccount,
-    showDesigns: !detailsLocked && needsDesigns,
-    // Credit is already funded. Skip a confirmation when there's nothing else to reveal.
-    hasNextSection: formatLocked || (detailsLocked && (showAccount || needsDesigns)),
+    showAccount: setup.type !== 'credit',
+    showDesigns: !detailsLocked && !isSelf && setup.format === 'physical',
   }
 }
 
-// Earlier choices stay editable without locking sections the cardholder has already reached.
 export function chooseSetupOption(setup: CardSetup, choice: SetupChoice): CardSetup {
   const { section, value } = choice
-  if (section !== 'use' && setup.stage === 'use') return setup
-  if (section === 'format' && setup.stage === 'type') return setup
-  const stage = setup.stage === section ? nextSection[section] : setup.stage
   switch (section) {
     case 'use':
+      // Keep explicit choices unless the new use makes the format unavailable.
       return {
         ...setup,
-        stage,
         use: value,
-        format: value === setup.use ? setup.format : suggestedFormats[value],
+        format: value === 'subscriptions' && setup.format === 'physical' ? null : setup.format,
       }
     case 'type':
-      return { ...setup, stage, type: value }
+      return setup.use ? { ...setup, type: value } : setup
     case 'format':
+      if (!setup.use || !setup.type) return setup
       if (setup.use === 'subscriptions' && value === 'physical') return setup
-      return { ...setup, stage, format: value }
+      return { ...setup, format: value }
   }
-}
-
-export function confirmSetupSection(setup: CardSetup): CardSetup {
-  if (setup.stage === 'details') return setup
-  return { ...setup, stage: nextSection[setup.stage] }
 }
