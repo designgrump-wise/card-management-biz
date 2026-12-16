@@ -1,15 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import Image from '@/components/PrototypeImage'
-import {
-  AvatarView,
-  Body,
-  Button,
-  Field,
-  ListItem,
-  Modal,
-  Tag,
-  Typeahead,
-} from '@transferwise/components'
+import { AvatarView, Body, Field, ListItem, Tag, Typeahead } from '@transferwise/components'
 import {
   Boxes,
   CalendarReload,
@@ -27,7 +18,7 @@ import {
   ShoppingBag,
 } from '@transferwise/icons'
 import { GROUP_IDS } from '@shared/data/account-registry'
-import { creditAccount, creditAvailable } from '@shared/data/credit-account'
+import { creditAccount } from '@shared/data/credit-account'
 import { useLanguage } from '../context/Language'
 import {
   suggestedFormats,
@@ -86,11 +77,7 @@ export type SpendingAccount = {
   typeLabel: string
 }
 
-const sectionChoice =
-  'min-w-0 rounded-[var(--radius-medium)]! border-0! bg-[#fafafa]! p-0! shadow-none! before:inset-x-0! before:rounded-[inherit]! [&_.wds-list-item-gridWrapper]:block! [&_.wds-list-item-view]:flex! [&_.wds-list-item-view]:h-full [&_.wds-list-item-view]:items-center! [&_.wds-list-item-view]:gap-[var(--size-12)]! [&_.wds-list-item-view]:px-[var(--size-16)]! [&_.wds-list-item-view]:py-[var(--oc-choice-padding-y,var(--size-12))]! [&_.wds-list-item-media]:flex! [&_.wds-list-item-media]:shrink-0 [&_.wds-list-item-body]:block! [&_.wds-list-item-body]:min-w-0 [&_.wds-list-item-body]:flex-1'
-const choiceGrid = 'grid grid-cols-1 gap-4 md:grid-cols-2'
-const useGrid = 'grid grid-cols-1 gap-2 sm:grid-cols-2'
-const featuredChoice = `${sectionChoice} has-checked:bg-[var(--color-background-neutral)]! [&_.wds-list-item-title]:font-semibold! [&_.wds-list-item-gridWrapper]:h-full`
+const choiceGrid = 'order-card-setup__choices grid grid-cols-1 gap-4'
 
 const accountBadges: Partial<Record<string, readonly [typeof General, string, string]>> = {
   [GROUP_IDS.currentAccount]: [FastFlag, 'forest-green', 'bright-green'],
@@ -108,9 +95,16 @@ export function SpendingAccountAvatar({
   size = 32,
 }: {
   accountId: string
-  size?: 32 | 48
+  size?: 24 | 32 | 48
 }) {
   const [Icon, background, ink] = accountBadges[accountId] ?? [General, 'dark-charcoal', 'white']
+  if (size === 24) {
+    return (
+      <AvatarView size={size} aria-hidden="true">
+        <Icon />
+      </AvatarView>
+    )
+  }
   return (
     <AvatarView
       size={size}
@@ -167,6 +161,7 @@ function SpendingAccountPicker({
         <Typeahead
           id={id}
           name="spending-account"
+          addon={value ? <SpendingAccountAvatar accountId={value} size={24} /> : undefined}
           initialValue={options.filter((option) => option.value === value)}
           options={matches}
           placeholder={t('orderCard.selectAccount')}
@@ -191,81 +186,6 @@ function SpendingAccountPicker({
         </span>
       </div>
     </Field>
-  )
-}
-
-function CardTypeComparison({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { t, language } = useLanguage()
-  const rows = [
-    ['funding', 'Funding'],
-    ['fees', 'Fees'],
-    ['bestFor', 'BestFor'],
-  ] as const
-  const availableCredit = new Intl.NumberFormat(language, {
-    style: 'currency',
-    currency: creditAccount.currency,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(creditAvailable)
-  const creditLimit = new Intl.NumberFormat(language, {
-    style: 'currency',
-    currency: creditAccount.currency,
-    maximumFractionDigits: 0,
-  }).format(creditAccount.limit)
-  return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      size="lg"
-      scroll="content"
-      title={t('orderCard.compareCardTypes')}
-      body={
-        <div className="overflow-x-auto rounded-[var(--radius-medium)] bg-[var(--color-background-neutral)]">
-            <table className="m-0! w-full min-w-[760px] table-fixed border-collapse text-left text-base [&_th]:p-4 [&_td]:p-4 [&_th]:align-top [&_td]:align-top">
-              <colgroup>
-                <col className="w-[18%]" />
-                <col className="w-[38%]" />
-                <col className="w-[44%]" />
-              </colgroup>
-              <thead className="border-b border-[var(--color-border-neutral)]">
-                <tr>
-                  <th scope="col">{t('orderCard.comparison.category')}</th>
-                  <th scope="col">{t('orderCard.cardType.debit')}</th>
-                  <th scope="col">{t('orderCard.cardType.credit')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map(([label, detail]) => (
-                  <tr key={label}>
-                    <th scope="row">{t(`orderCard.comparison.${label}`)}</th>
-                    <td>{t(`orderCard.comparison.debit${detail}`)}</td>
-                    <td>
-                      {label === 'funding' ? (
-                        <>
-                          {t('orderCard.comparison.creditFunding')} (
-                          <strong>{availableCredit}</strong>{' '}
-                          {t('orderCard.comparison.creditFundingAvailable', {
-                            limit: creditLimit,
-                          })}
-                          )
-                        </>
-                      ) : label === 'fees' ? (
-                        <>
-                          {t('orderCard.comparison.creditFeesIntro')} (
-                          <strong>{t('orderCard.comparison.creditFeesApr')}</strong>);{' '}
-                          {t('orderCard.comparison.creditFeesOutro')}
-                        </>
-                      ) : (
-                        t('orderCard.comparison.creditBestFor')
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-        </div>
-      }
-    />
   )
 }
 
@@ -306,50 +226,8 @@ function CardArtwork({ variant }: { variant: CardDesign }) {
   )
 }
 
-function CardFormatComparison({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { t } = useLanguage()
-  return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      size="lg"
-      scroll="content"
-      title={t('orderCard.formatComparison.title')}
-      body={
-        <div className="overflow-x-auto rounded-[var(--radius-medium)] bg-[var(--color-background-neutral)]">
-          <table className="m-0! w-full min-w-[420px] table-fixed border-collapse text-left text-sm [&_td]:p-4 [&_th]:p-4">
-            <thead className="border-b border-[var(--color-border-neutral)]">
-              <tr>
-                <td />
-                {formats.map((id) => (
-                  <th key={id} scope="col">
-                    {t(`orderCard.formatChoice.${id}`)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="[&_tr+tr]:border-t [&_tr+tr]:border-[var(--color-border-neutral)]">
-              {(['availability', 'inPerson', 'online'] as const).map((row) => (
-                <tr key={row}>
-                  <th scope="row" className="align-top">
-                    {t(`orderCard.formatComparison.${row}`)}
-                  </th>
-                  {formats.map((id) => (
-                    <td key={id} className="align-top">
-                      {t(`orderCard.formatComparison.${row}.${id}`)}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      }
-    />
-  )
-}
-
 export function CardSetupChoices({
+  cardholderCount,
   setup,
   progress,
   onChoose,
@@ -359,6 +237,7 @@ export function CardSetupChoices({
   creditAvailable,
   designPermissions,
 }: {
+  cardholderCount: number
   setup: CardSetup
   progress: ReturnType<typeof setupProgress>
   onChoose: (choice: SetupChoice) => void
@@ -371,38 +250,36 @@ export function CardSetupChoices({
   const { t } = useLanguage()
   const id = useId()
   const { use, type, format } = setup
-  const [compare, setCompare] = useState<'type' | 'format' | null>(null)
   const root = useRef<HTMLDivElement>(null)
-  const { typeLocked, formatLocked, detailsLocked, showAccount, showDesigns } = progress
-  const stage = typeLocked ? 'use' : formatLocked ? 'type' : detailsLocked ? 'format' : 'details'
-  const previousStage = useRef(stage)
+  const { typeLocked, formatLocked, showAccount, showDesigns, nextSection } = progress
+  const previousSection = useRef(nextSection)
 
   useLayoutEffect(() => {
-    if (previousStage.current === stage) return
-    previousStage.current = stage
-    root.current?.querySelector(`[data-setup-section="${stage}"]`)?.scrollIntoView({ block: 'nearest' })
-  }, [stage])
-
-  const compareAction = (section: 'type' | 'format') => (
-    <Button v2 size="sm" priority="tertiary" aria-haspopup="dialog" onClick={() => setCompare(section)}>
-      {t('orderCard.compare')}
-    </Button>
-  )
+    if (previousSection.current === nextSection) return
+    previousSection.current = nextSection
+    if (!nextSection) return
+    root.current
+      ?.querySelector(`[data-setup-section="${nextSection}"]`)
+      ?.scrollIntoView({ block: 'nearest' })
+  }, [nextSection])
 
   return (
-    <div ref={root} className="flex flex-col gap-4">
-      <OrderCardSection titleId={`${id}-use`} title={t('orderCard.step.cardUse')}>
+    <div ref={root} className="order-card-setup flex flex-col gap-4">
+      <OrderCardSection
+        titleId={`${id}-use`}
+        title={t('orderCard.cardUseTitleChoice', { count: cardholderCount })}
+      >
         <div
           role="radiogroup"
           aria-labelledby={`${id}-use`}
-          className={useGrid}
+          className="grid grid-cols-1 gap-2 sm:grid-cols-2"
         >
           {CARD_USES.map(({ id: option, icon: Icon, colors, labelKey }) => (
             <ListItem
               key={option}
               as="div"
               spotlight={option === 'other' && use !== option ? 'inactive' : undefined}
-              className={`${featuredChoice} ${colors} mt-0! [&_.wds-list-item-gridWrapper]:px-0!`}
+              className={colors}
               title={t(labelKey)}
               media={
                 <ListItem.AvatarView
@@ -426,24 +303,15 @@ export function CardSetupChoices({
         </div>
       </OrderCardSection>
 
-      <div data-setup-section="type" tabIndex={-1} inert={typeLocked ? '' : undefined}>
-        <OrderCardSection
-          titleId={`${id}-type`}
-          title={t('orderCard.step.cardType')}
-          action={!typeLocked && compareAction('type')}
-        >
-          <div
-            role="radiogroup"
-            aria-labelledby={`${id}-type`}
-            className={choiceGrid}
-          >
+      <div data-setup-section="type" inert={typeLocked ? '' : undefined}>
+        <OrderCardSection titleId={`${id}-type`} title={t('orderCard.summaryAccount')}>
+          <div role="radiogroup" aria-labelledby={`${id}-type`} className={choiceGrid}>
             {(['debit', 'credit'] as const).map((option) => (
               <ListItem
                 key={option}
                 as="div"
                 title={t(`orderCard.cardType.${option}`)}
                 subtitle={t(`orderCard.cardType.${option}Description`)}
-                className={featuredChoice}
                 disabled={option === 'credit' && !creditAvailable}
                 control={
                   <ListItem.Radio
@@ -456,25 +324,25 @@ export function CardSetupChoices({
               />
             ))}
           </div>
+          {showAccount && (
+            <div data-setup-section="account" className="mt-4">
+              <SpendingAccountPicker
+                accounts={accounts}
+                value={accountId}
+                onChange={onAccountChange}
+              />
+            </div>
+          )}
         </OrderCardSection>
       </div>
 
-      <div data-setup-section="format" tabIndex={-1} inert={formatLocked ? '' : undefined}>
-        <OrderCardSection
-          titleId={`${id}-format`}
-          title={t('orderCard.cardFormatTitle')}
-          action={compareAction('format')}
-        >
-          <div
-            role="radiogroup"
-            aria-labelledby={`${id}-format`}
-            className={choiceGrid}
-          >
+      <div data-setup-section="format" inert={formatLocked ? '' : undefined}>
+        <OrderCardSection titleId={`${id}-format`} title={t('orderCard.cardFormatTitle')}>
+          <div role="radiogroup" aria-labelledby={`${id}-format`} className={choiceGrid}>
             {formats.map((option) => (
               <ListItem
                 key={option}
                 as="div"
-                className={featuredChoice}
                 disabled={use === 'subscriptions' && option === 'physical'}
                 title={
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -503,75 +371,57 @@ export function CardSetupChoices({
         </OrderCardSection>
       </div>
 
-      {(showAccount || showDesigns) && (
-        <div
-          data-setup-section="details"
-          tabIndex={-1}
-          inert={detailsLocked ? '' : undefined}
-          className="flex flex-col gap-4"
-        >
-          {showAccount && (
-            <OrderCardSection titleId={`${id}-account`} title={t('orderCard.summaryAccount')}>
-              <SpendingAccountPicker
-                accounts={accounts}
-                value={accountId}
-                onChange={onAccountChange}
-              />
-            </OrderCardSection>
-          )}
-          {showDesigns && designPermissions && (
-            <OrderCardSection
-              titleId={`${id}-design`}
-              title={t('orderCard.cardDesignQuestion')}
+      {showDesigns && designPermissions && (
+        <div data-setup-section="details">
+          <OrderCardSection titleId={`${id}-design`} title={t('orderCard.cardDesignQuestion')}>
+            <div
+              role="group"
+              aria-labelledby={`${id}-design`}
+              className="grid grid-cols-1 gap-4 md:grid-cols-2"
             >
-              <div role="group" aria-labelledby={`${id}-design`} className={choiceGrid}>
-                {(['standard', 'signature'] as const).map((design) => {
-                  const checked = designPermissions.designs.includes(design)
-                  return (
-                    <ListItem
-                      key={design}
-                      as="div"
-                      className={featuredChoice}
-                      title={
-                        <span className="flex flex-wrap items-center gap-3">
-                          <CardArtwork variant={design} />
-                          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                            {t(`orderCard.design.${design}`)}
-                            <Tag
-                              label={t(
-                                design === 'standard'
-                                  ? 'orderCard.free'
-                                  : 'orderCard.design.signaturePrice',
-                              )}
-                              size="small"
-                            />
-                          </span>
+              {(['standard', 'signature'] as const).map((design) => {
+                const checked = designPermissions.designs.includes(design)
+                return (
+                  <ListItem
+                    key={design}
+                    as="div"
+                    title={
+                      <span className="flex flex-wrap items-center gap-3">
+                        <CardArtwork variant={design} />
+                        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                          {t(`orderCard.design.${design}`)}
+                          <Tag
+                            label={t(
+                              design === 'standard'
+                                ? 'orderCard.free'
+                                : 'orderCard.design.signaturePrice',
+                            )}
+                            size="small"
+                          />
                         </span>
-                      }
-                      control={
-                        <ListItem.Checkbox
-                          name="card-design"
-                          value={design}
-                          checked={checked}
-                          onChange={() =>
-                            designPermissions.onChange(
-                              checked
-                                ? designPermissions.designs.filter((item) => item !== design)
-                                : [...designPermissions.designs, design],
-                            )
-                          }
-                        />
-                      }
-                    />
-                  )
-                })}
-              </div>
-            </OrderCardSection>
-          )}
+                      </span>
+                    }
+                    control={
+                      <ListItem.Checkbox
+                        name="card-design"
+                        value={design}
+                        checked={checked}
+                        onChange={() =>
+                          designPermissions.onChange(
+                            checked
+                              ? designPermissions.designs.filter((item) => item !== design)
+                              : [...designPermissions.designs, design],
+                          )
+                        }
+                      />
+                    }
+                  />
+                )
+              })}
+            </div>
+          </OrderCardSection>
         </div>
       )}
-      {compare === 'type' && <CardTypeComparison open onClose={() => setCompare(null)} />}
-      {compare === 'format' && <CardFormatComparison open onClose={() => setCompare(null)} />}
     </div>
   )
 }

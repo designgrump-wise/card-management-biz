@@ -257,7 +257,7 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
   const limitsValid = limits.every(
     (limit) => Number.isFinite(Number(limit.amount)) && Number(limit.amount) > 0,
   )
-  const progress = setupProgress(setup, isSelf)
+  const progress = setupProgress(setup, { isSelf, hasDebitAccount: !!debitAccount })
   const setupComplete =
     !progress.detailsLocked && !!selectedAccount && (!progress.showDesigns || cardDesigns.length > 0)
   const continueDisabled =
@@ -457,6 +457,7 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
               <section className="order-card-stage" aria-labelledby="order-card-title">
                 {activeStep === 'setup' && (
                   <CardSetupChoices
+                    cardholderCount={selectedMembers.length}
                     setup={setup}
                     progress={progress}
                     onChoose={chooseSetup}
@@ -503,7 +504,7 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
               </section>
             )}
           </div>
-          <div className="order-card-flow__footer">
+          <div className="order-card-flow__footer" data-step={activeStep}>
             {reuseSetup && activeStep === 'cardholder' ? (
               <div className="grid grid-cols-2 gap-3">
                 <Button

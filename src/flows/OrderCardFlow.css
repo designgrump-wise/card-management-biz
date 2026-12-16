@@ -36,6 +36,73 @@
   opacity: 0.4;
 }
 
+/* Keep the 1px CardContainer border inside the design's padding. */
+.order-card-setup .wds-card-widget {
+  --CardContainer-padding-inline: calc(var(--size-16) - 1px);
+  --CardContainer-padding-block: calc(var(--size-16) - 1px);
+  padding-top: calc(var(--CardContainer-padding-block) + var(--size-4));
+}
+
+.order-card-setup .wds-list-item {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background-color: color-mix(in srgb, var(--color-content-primary) 2.5%, var(--color-background-screen));
+}
+
+.order-card-setup .wds-list-item:has(input:checked) {
+  background-color: color-mix(in srgb, var(--color-interactive-primary) 14%, var(--color-background-screen));
+}
+
+.order-card-setup .wds-list-item-control-wrapper {
+  --color-interactive-primary: var(--color-content-primary);
+}
+
+.order-card-setup .wds-list-item::before {
+  inset-inline: 0 !important;
+}
+
+.order-card-setup .wds-list-item-gridWrapper {
+  display: block;
+  height: 100%;
+  padding-inline: 0;
+}
+
+.order-card-setup .wds-list-item-view {
+  display: flex;
+  align-items: center;
+  gap: var(--size-12);
+  height: 100%;
+  padding: var(--size-12) var(--size-16);
+}
+
+.order-card-setup .wds-list-item-media {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.order-card-setup .wds-list-item-body {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+
+.order-card-setup .wds-list-item-subtitle {
+  color: var(--color-content-secondary);
+}
+
+@media (min-width: 840px) {
+  /* The two columns measure 372px and 404px at the full content width. */
+  .order-card-setup__choices {
+    grid-template-columns: minmax(0, 93fr) minmax(0, 101fr);
+  }
+
+  .order-card-setup [data-setup-section="format"] .order-card-setup__choices {
+    min-height: 92px;
+    align-content: start;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .order-card-stage [data-setup-section] {
     transition: opacity 180ms ease-out;
@@ -50,13 +117,27 @@
   margin-bottom: 0;
 }
 
+.order-card-account-picker .input-group-addon--search {
+  padding-block: 0;
+  padding-inline: calc(var(--size-16) - 1px) var(--size-8);
+}
+
+.order-card-account-picker .input-group-addon--search + .form-control {
+  border-start-start-radius: 0 !important;
+  border-end-start-radius: 0 !important;
+}
+
+.order-card-account-picker .np-avatar-view-content {
+  --circle-icon-size: 18px !important;
+}
+
 .order-card-account-picker .form-control {
   padding-inline-end: 48px;
 }
 
 .order-card-account-picker__chevron {
   position: absolute;
-  inset-inline-end: 16px;
+  inset-inline-end: 20px;
   top: 16px;
   display: flex;
   pointer-events: none;
@@ -330,6 +411,16 @@
   padding: 16px max(var(--oc-gutter), calc((100% - var(--oc-column)) / 2)) 24px;
   border-top: 1px solid var(--color-border-neutral);
   background: var(--color-background-screen);
+}
+
+.order-card-flow__footer[data-step="setup"] {
+  display: flex;
+  justify-content: center;
+  padding-block: var(--size-16);
+}
+
+.order-card-flow__footer[data-step="setup"] > button {
+  max-width: 480px;
 }
 
 .order-card-picker__empty-icon {

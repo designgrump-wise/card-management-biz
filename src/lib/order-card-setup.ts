@@ -36,17 +36,25 @@ export type SetupChoice =
   | { section: 'type'; value: NonNullable<CardSetup['type']> }
   | { section: 'format'; value: NonNullable<CardSetup['format']> }
 
-export function setupProgress(setup: CardSetup, isSelf: boolean) {
+export function setupProgress(
+  setup: CardSetup,
+  { isSelf = false, hasDebitAccount = false }: { isSelf?: boolean; hasDebitAccount?: boolean } = {},
+) {
   const typeLocked = !setup.use
-  const formatLocked = typeLocked || !setup.type
+  const showAccount = setup.type === 'debit'
+  const needsAccount = showAccount && !hasDebitAccount
+  // Keep an explicitly chosen format editable while changing the spending account.
+  const formatLocked = typeLocked || !setup.type || (needsAccount && !setup.format)
   const detailsLocked = formatLocked || !setup.format
-  return {
-    typeLocked,
-    formatLocked,
-    detailsLocked,
-    showAccount: setup.type !== 'credit',
-    showDesigns: !detailsLocked && !isSelf && setup.format === 'physical',
-  }
+  const showDesigns = !detailsLocked && !isSelf && setup.format === 'physical'
+
+  let nextSection = null
+  if (setup.use && !setup.type) nextSection = 'type'
+  else if (needsAccount) nextSection = 'account'
+  else if (!formatLocked && !setup.format) nextSection = 'format'
+  else if (showDesigns) nextSection = 'details'
+
+  return { typeLocked, formatLocked, detailsLocked, showAccount, showDesigns, nextSection }
 }
 
 export function chooseSetupOption(setup: CardSetup, choice: SetupChoice): CardSetup {
