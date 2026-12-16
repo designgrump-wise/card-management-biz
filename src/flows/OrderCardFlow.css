@@ -27,6 +27,65 @@
   padding-top: 48px;
 }
 
+.order-card-flow__main[data-step="setup"] {
+  --oc-column: 656px;
+}
+
+.order-card-flow__main[data-step="setup"] .order-card-flow__footer {
+  display: flex;
+  justify-content: center;
+  padding-block: 16px;
+}
+
+.order-card-flow__main[data-step="setup"] .order-card-flow__footer > button {
+  max-width: 480px;
+}
+
+.order-card-stage [data-setup-section] {
+  scroll-margin-block: 16px;
+  border-radius: var(--radius-large);
+}
+
+.order-card-stage [data-setup-section][inert] {
+  opacity: 0.4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .order-card-stage [data-setup-section] {
+    transition: opacity 180ms ease-out;
+  }
+}
+
+.order-card-account-picker {
+  position: relative;
+}
+
+.order-card-account-picker .form-group {
+  margin-bottom: 0;
+}
+
+.order-card-account-picker .form-control {
+  padding-inline-end: 48px;
+}
+
+.order-card-account-picker__chevron {
+  position: absolute;
+  inset-inline-end: 16px;
+  top: 16px;
+  display: flex;
+  pointer-events: none;
+  color: var(--color-interactive-primary);
+}
+
+/* Let the scrollable flow make space for suggestions above the sticky footer. */
+.order-card-account-picker .typeahead .dropdown.open .dropdown-menu {
+  position: static;
+  float: none;
+  max-height: min(240px, 40vh);
+  overflow-y: auto;
+  scroll-margin-bottom: 24px;
+}
+
 .order-card-flow__main-inner,.order-card-summary__scroll {
   scrollbar-gutter: stable both-edges;
   scrollbar-width: thin;
@@ -367,6 +426,11 @@
 }
 
 @media (max-width: 767px) {
+  .order-card-flow__main[data-step="setup"] [data-setup-section],
+  .order-card-account-picker .typeahead .dropdown.open .dropdown-menu {
+    scroll-margin-bottom: 96px;
+  }
+
   .order-card-flow {
     overflow-y: auto;
   }

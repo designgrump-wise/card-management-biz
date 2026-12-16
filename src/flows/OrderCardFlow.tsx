@@ -4,12 +4,11 @@ import {
   AvatarView,
   Button,
   FlowNavigation,
-  IconButton,
   ListItem,
   SearchInput,
   Size,
 } from '@transferwise/components'
-import { ArrowLeft, Search } from '@transferwise/icons'
+import { Search } from '@transferwise/icons'
 import { useLanguage } from '../context/Language'
 import { usePrototypeNames } from '../context/PrototypeNames'
 import { GROUP_IDS } from '@shared/data/account-registry'
@@ -20,24 +19,22 @@ import { cardholderAvatarBackground } from '../components/CardholderAvatar'
 import { useVisibleAccounts } from '../hooks/useAccountRegistry'
 import { useActiveJars } from '../hooks/useDatasetData'
 import type { TranslationKey } from '../translations/en'
+import {
+  STEP_LABELS,
+  chooseSetupOption,
+  confirmSetupSection,
+  initialSetup,
+  orderSteps,
+  setupProgress,
+  type OrderStep,
+  type SetupChoice,
+} from '../lib/order-card-setup'
 import { OrderCardLimits, type SpendLimit } from './OrderCardLimits'
 import { OrderCardControls, type CardControls } from './OrderCardControls'
 import { OrderCardSummary } from './OrderCardSummary'
 import { OrderCardFinished } from './OrderCardFinished'
-import {
-  CARD_USES,
-  CardTypeChoices,
-  CardTypeComparison,
-  CardUseChoices,
-  type CardDesign,
-  type CardUse,
-} from './OrderCardChoices'
-import {
-  DEFAULT_SELF_DESIGN,
-  OrderCardDesign,
-  type CardFormat,
-  selfCardArtwork,
-} from './OrderCardDesign'
+import { CARD_USES, CardSetupChoices, type CardDesign } from './OrderCardChoices'
+import { DEFAULT_SELF_DESIGN, OrderCardDesign, selfCardArtwork } from './OrderCardDesign'
 import './OrderCardFlow.css'
 
 type Cardholder = {
@@ -78,19 +75,6 @@ const TEAM_MEMBERS: Cardholder[] = companyStaff
     imgSrc: member.imgSrc,
   }))
   .sort((a, b) => a.name.localeCompare(b.name))
-
-const STEP_LABELS = {
-  cardholder: 'orderCard.step.cardholder',
-  type: 'orderCard.step.cardType',
-  use: 'orderCard.step.cardUse',
-  design: 'orderCard.step.cardDesign',
-  limits: 'orderCard.cardLimitsTitle',
-  controls: 'orderCard.controls.cardControls',
-  review: 'common.review',
-} as const
-
-type OrderStep = keyof typeof STEP_LABELS
-const ORDER_STEPS = Object.keys(STEP_LABELS) as OrderStep[]
 
 const LIMIT_PERIODS: Record<string, string> = {
   Monthly: 'month',
@@ -149,15 +133,13 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
   const jars = useActiveJars('business')
   const [query, setQuery] = useState('')
   const [selectedIds, setSelectedIds] = useState<string[]>([])
-  const [spendingAccountId, setSpendingAccountId] = useState<string | null>(null)
+  const [spendingAccountId, setSpendingAccountId] = useState<string | null>(GROUP_IDS.currentAccount)
   const [activeStep, setActiveStep] = useState<OrderStep>('cardholder')
   const [finished, setFinished] = useState<{ fromWallet?: DOMRect } | null>(null)
   const [cardLift, setCardLift] = useState(0)
   const reduceMotion = useReducedMotion()
-  const [cardType, setCardType] = useState<'debit' | 'credit'>('debit')
-  const [showComparison, setShowComparison] = useState(false)
-  const [cardUse, setCardUse] = useState<CardUse>('everyday')
-  const [cardFormat, setCardFormat] = useState<CardFormat>('physical')
+  const [setup, setSetup] = useState(initialSetup)
+  const { type: cardType, use: cardUse, format: cardFormat } = setup
   const [cardDesigns, setCardDesigns] = useState<CardDesign[]>(['standard'])
   const [selfDesign, setSelfDesign] = useState(DEFAULT_SELF_DESIGN)
   const [vendor, setVendor] = useState('')
@@ -234,11 +216,9 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
     })),
   ]
   const debitAccounts = spendingAccounts.filter((account) => !account.isCredit)
-  const debitAccount = debitAccounts.find(
-    (account) => account.id === (spendingAccountId ?? GROUP_IDS.currentAccount),
-  )
-  const selectedAccount =
-    cardType === 'credit' ? spendingAccounts.find((account) => account.isCredit) : debitAccount
+  const debitAccount = debitAccounts.find((account) => account.id === spendingAccountId)
+  const creditAccount = spendingAccounts.find((account) => account.isCredit)
+  const selectedAccount = cardType === 'credit' ? creditAccount : debitAccount
   const singleMember = selectedMembers.length === 1 ? selectedMembers[0] : undefined
   const isSelf = singleMember?.id === SELF_ID
   const selectedUse = CARD_USES.find((use) => use.id === cardUse)
@@ -262,13 +242,15 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
           })
         : t('orderCard.label.card', { name: cardholderNames })
   const cardLabel = (isSubscription && customLabel?.trim()) || suggestedLabel
-  const visibleSteps = ORDER_STEPS.filter((step) => step !== 'design' || (isSelf && !isSubscription))
+  const visibleSteps = orderSteps(isSelf, isSubscription)
   const stepIndex = visibleSteps.indexOf(activeStep)
-  const steps = visibleSteps.map((step) => ({ label: t(STEP_LABELS[step]) }))
+  const steps = visibleSteps.map((step, index) => ({
+    label: t(STEP_LABELS[step]),
+    onClick: index < stepIndex && !cardLift ? () => setActiveStep(step) : undefined,
+  }))
   const titleKeys = {
     cardholder: 'orderCard.title',
-    type: isSelf ? 'orderCard.cardTypeTitleSelf' : 'orderCard.cardTypeTitleTeam',
-    use: 'orderCard.cardUseTitleChoice',
+    setup: 'orderCard.setupTitle',
     design: 'orderCard.cardDesignTitle',
     limits: 'orderCard.cardLimitsTitle',
     controls: 'orderCard.controls.title',
@@ -279,13 +261,23 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
   const formatValid =
     (!isSubscription || cardFormat === 'digital') &&
     (isSelf || cardFormat === 'digital' || cardDesigns.length > 0)
-  const isSetupStep = activeStep === 'limits' || activeStep === 'controls'
+  const progress = setupProgress(setup, isSelf)
+  const confirmingChoice = activeStep === 'setup' && progress.hasNextSection
   const continueDisabled =
     !selectedMembers.length ||
-    (activeStep !== 'cardholder' && !selectedAccount) ||
-    ((activeStep === 'use' || activeStep === 'design' || activeStep === 'review') &&
-      !formatValid) ||
-    ((isSetupStep || activeStep === 'review') && !limitsValid)
+    (activeStep !== 'cardholder' && !confirmingChoice && (!selectedAccount || !formatValid)) ||
+    ((activeStep === 'limits' || activeStep === 'controls' || isReview) && !limitsValid)
+
+  const chooseSetup = (choice: SetupChoice) => {
+    setSetup((current) => chooseSetupOption(current, choice))
+    if (choice.section === 'use' && choice.value !== cardUse) {
+      setControls((current) => ({
+        ...current,
+        mobileWallet: choice.value !== 'subscriptions',
+        atmWithdrawals: choice.value !== 'subscriptions' && choice.value !== 'online',
+      }))
+    }
+  }
   const limitSummary = limits
     .filter((limit) => Number.isFinite(Number(limit.amount)) && Number(limit.amount) > 0)
     .map(
@@ -305,7 +297,7 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
 
   const toggleMember = (id: string) => {
     if (selectedIds.length === 1 && selectedIds.includes(id)) {
-      setSpendingAccountId(null)
+      setSpendingAccountId(GROUP_IDS.currentAccount)
       setActiveStep('cardholder')
     }
     setSelectedIds((current) =>
@@ -319,6 +311,19 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
   }
   const continueFlow = () => {
     if (continueDisabled) return
+    if (activeStep === 'setup') {
+      const next = confirmSetupSection(setup)
+      setSetup(next)
+      if (confirmingChoice) {
+        requestAnimationFrame(() => {
+          const section = flowRef.current?.querySelector<HTMLElement>(
+            `[data-setup-section="${next.stage}"]`,
+          )
+          section?.focus({ preventScroll: true })
+        })
+        return
+      }
+    }
     setActiveStep(visibleSteps[stepIndex + 1])
   }
   const finishOrder = () => {
@@ -351,11 +356,8 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
     setReuseSetup(reuse)
     setCustomLabel(null)
     if (reuse) return
-    setSpendingAccountId(null)
-    setCardType('debit')
-    setShowComparison(false)
-    setCardUse('everyday')
-    setCardFormat('physical')
+    setSpendingAccountId(GROUP_IDS.currentAccount)
+    setSetup(initialSetup)
     setCardDesigns(['standard'])
     setSelfDesign(DEFAULT_SELF_DESIGN)
     setVendor('')
@@ -363,9 +365,9 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
     setLimits(DEFAULT_LIMITS)
   }
   const flowAvatar = avatarUrl ? (
-    <AvatarView size={48} imgSrc={avatarUrl} />
+    <AvatarView size={40} imgSrc={avatarUrl} />
   ) : (
-    <AvatarView size={48}>{initials}</AvatarView>
+    <AvatarView size={40}>{initials}</AvatarView>
   )
 
   if (finished) {
@@ -391,14 +393,10 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
         steps={steps}
         onClose={onClose}
         avatar={flowAvatar}
-        logo={
-          <IconButton priority="tertiary" aria-label={t('orderCard.back')} onClick={goBack}>
-            <ArrowLeft size={24} />
-          </IconButton>
-        }
+        onGoBack={goBack}
       />
       {!isReview ? (
-        <div className="order-card-flow__main">
+        <div className="order-card-flow__main" data-step={activeStep}>
           <div key={activeStep} className="order-card-flow__main-inner">
             <div className="order-card-flow__heading">
               <div className="order-card-flow__heading-copy">
@@ -414,20 +412,12 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
                       ? isSelf
                         ? t('orderCard.limits.headingSelf')
                         : t('orderCard.limits.headingNamed', { names: cardholderNames })
-                      : t(
-                          titleKeys[activeStep],
-                          activeStep === 'use' ? { count: selectedMembers.length } : undefined,
-                        )}
+                      : t(titleKeys[activeStep])}
                   </span>
                 </h1>
                 {activeStep === 'cardholder' && (
                   <p className="np-text-body-default order-card-flow__subtitle">
                     {t('orderCard.cardholderDescription')}
-                  </p>
-                )}
-                {activeStep === 'use' && (
-                  <p className="np-text-body-default order-card-flow__subtitle">
-                    {t('orderCard.cardUseDescriptionChoice')}
                   </p>
                 )}
               </div>
@@ -474,37 +464,15 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
               </section>
             ) : (
               <section className="order-card-stage" aria-labelledby="order-card-title">
-                {activeStep === 'type' && (
-                  <>
-                    <CardTypeChoices
-                      cardType={cardType}
-                      onTypeChange={setCardType}
-                      onShowComparison={() => setShowComparison(true)}
-                      accounts={debitAccounts}
-                      accountId={debitAccount?.id ?? null}
-                      onAccountChange={setSpendingAccountId}
-                    />
-                    <CardTypeComparison
-                      open={showComparison}
-                      onClose={() => setShowComparison(false)}
-                    />
-                  </>
-                )}
-                {activeStep === 'use' && (
-                  <CardUseChoices
-                    use={cardUse}
-                    onUseChange={(value) => {
-                      if (value === cardUse) return
-                      setCardUse(value)
-                      if (value === 'online' || value === 'subscriptions') setCardFormat('digital')
-                      setControls((current) => ({
-                        ...current,
-                        mobileWallet: value !== 'subscriptions',
-                        atmWithdrawals: value === 'everyday' || value === 'other',
-                      }))
-                    }}
-                    format={cardFormat}
-                    onFormatChange={setCardFormat}
+                {activeStep === 'setup' && (
+                  <CardSetupChoices
+                    setup={setup}
+                    progress={progress}
+                    onChoose={chooseSetup}
+                    accounts={debitAccounts}
+                    accountId={debitAccount?.id ?? null}
+                    onAccountChange={setSpendingAccountId}
+                    creditAvailable={Boolean(creditAccount)}
                     designPermissions={
                       isSelf ? undefined : { designs: cardDesigns, onChange: setCardDesigns }
                     }
@@ -577,15 +545,7 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
                 disabled={continueDisabled}
                 onClick={continueFlow}
               >
-                {activeStep === 'controls'
-                  ? t('common.review')
-                  : t(
-                      activeStep === 'use'
-                        ? cardFormat === 'physical'
-                          ? 'orderCard.continuePhysical'
-                          : 'orderCard.continueDigital'
-                        : 'orderCard.continue',
-                    )}
+                {t(activeStep === 'controls' ? 'common.review' : 'orderCard.continue')}
               </Button>
             )}
           </div>
@@ -614,7 +574,7 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
                 walletCardRef={walletCardRef}
                 cardLift={cardLift}
                 onCardLiftComplete={landCard}
-                onEditAccount={() => setActiveStep('type')}
+                onEditAccount={() => setActiveStep('setup')}
                 onEditLimits={() => setActiveStep('limits')}
                 onEditControls={() => setActiveStep('controls')}
               />

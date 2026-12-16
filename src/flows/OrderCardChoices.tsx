@@ -1,9 +1,19 @@
-import { useId, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
 import Image from '@/components/PrototypeImage'
-import { AvatarView, Body, Link, ListItem, Modal, Tag } from '@transferwise/components'
 import {
-  Bank,
+  AvatarView,
+  Body,
+  Button,
+  Field,
+  ListItem,
+  Modal,
+  Tag,
+  Typeahead,
+} from '@transferwise/components'
+import {
   Boxes,
+  CalendarReload,
+  ChevronDown,
   Edit,
   FastFlag,
   General,
@@ -11,8 +21,7 @@ import {
   Money,
   More,
   People,
-  PersonPlus,
-  Reload,
+  Plane,
   Savings,
   Settings,
   ShoppingBag,
@@ -20,14 +29,16 @@ import {
 import { GROUP_IDS } from '@shared/data/account-registry'
 import { creditAccount, creditAvailable } from '@shared/data/credit-account'
 import { useLanguage } from '../context/Language'
-import type { CardFormat } from './OrderCardDesign'
+import {
+  suggestedFormats,
+  type CardSetup,
+  type SetupChoice,
+  type setupProgress,
+} from '../lib/order-card-setup'
 import { OrderCardSection } from './OrderCardSection'
 
 const assetPath = '/assets/order-card-choices'
-const formats = [
-  { id: 'physical', icon: 'da9ae.svg' },
-  { id: 'digital', icon: 'c3dc4.svg' },
-] as const
+const formats = ['digital', 'physical'] as const
 
 export const CARD_FORMAT_ICONS = {
   physical: '/assets/46124.svg',
@@ -39,33 +50,35 @@ export const CARD_USES = [
     id: 'everyday',
     labelKey: 'orderCard.use.everyday',
     icon: ShoppingBag,
-    recommendedFormat: 'physical',
     colors: '[--oc-use-dark:var(--color-dark-gold)] [--oc-use-accent:var(--color-bright-yellow)]',
   },
   {
     id: 'online',
     labelKey: 'orderCard.use.online',
     icon: Globe,
-    recommendedFormat: 'digital',
     colors: '[--oc-use-dark:var(--color-dark-charcoal)] [--oc-use-accent:var(--color-bright-blue)]',
+  },
+  {
+    id: 'travel',
+    labelKey: 'orderCard.use.travel',
+    icon: Plane,
+    colors: '[--oc-use-dark:var(--color-dark-maroon)] [--oc-use-accent:var(--color-bright-pink)]',
   },
   {
     id: 'subscriptions',
     labelKey: 'orderCard.use.subscriptions',
-    icon: Reload,
-    recommendedFormat: 'digital',
+    icon: CalendarReload,
     colors: '[--oc-use-dark:var(--color-dark-purple)] [--oc-use-accent:var(--color-bright-orange)]',
   },
   {
     id: 'other',
     labelKey: 'orderCard.use.other',
     icon: More,
-    recommendedFormat: 'physical',
-    colors: '[--oc-use-dark:var(--color-dark-maroon)] [--oc-use-accent:var(--color-bright-pink)]',
+    colors: '[--oc-use-dark:var(--color-background-neutral)] [--oc-use-accent:var(--color-interactive-primary)]',
   },
 ] as const
 
-export type CardUse = (typeof CARD_USES)[number]['id']
+export type { CardUse } from '../lib/order-card-setup'
 export type CardDesign = 'standard' | 'signature'
 export type SpendingAccount = {
   id: string
@@ -75,8 +88,9 @@ export type SpendingAccount = {
 
 const sectionChoice =
   'min-w-0 rounded-[var(--radius-medium)]! border-0! bg-[#fafafa]! p-0! shadow-none! before:inset-x-0! before:rounded-[inherit]! [&_.wds-list-item-gridWrapper]:block! [&_.wds-list-item-view]:flex! [&_.wds-list-item-view]:h-full [&_.wds-list-item-view]:items-center! [&_.wds-list-item-view]:gap-[var(--size-12)]! [&_.wds-list-item-view]:px-[var(--size-16)]! [&_.wds-list-item-view]:py-[var(--oc-choice-padding-y,var(--size-12))]! [&_.wds-list-item-media]:flex! [&_.wds-list-item-media]:shrink-0 [&_.wds-list-item-body]:block! [&_.wds-list-item-body]:min-w-0 [&_.wds-list-item-body]:flex-1'
-const choiceGrid = 'grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2'
-const featuredChoice = `${sectionChoice} has-checked:bg-[var(--color-background-neutral)]! [&_.wds-list-item-title]:font-semibold! [&_.wds-list-item-subtitle]:mt-1`
+const choiceGrid = 'grid grid-cols-1 gap-4 md:grid-cols-[35fr_39fr]'
+const useGrid = 'grid max-w-[592px] grid-cols-1 gap-2 sm:grid-cols-2'
+const featuredChoice = `${sectionChoice} has-checked:bg-[var(--color-background-neutral)]! [&_.wds-list-item-title]:font-semibold! [&_.wds-list-item-gridWrapper]:h-full`
 
 const accountBadges: Partial<Record<string, readonly [typeof General, string, string]>> = {
   [GROUP_IDS.currentAccount]: [FastFlag, 'forest-green', 'bright-green'],
@@ -114,204 +128,73 @@ export function SpendingAccountAvatar({
   )
 }
 
-function SpendingAccountChoices({
+function SpendingAccountPicker({
   accounts,
   value,
   onChange,
-  disabled,
 }: {
   accounts: SpendingAccount[]
   value: string | null
-  onChange: (id: string) => void
-  disabled: boolean
-}) {
-  const { t } = useLanguage()
-  const [showAll, setShowAll] = useState(false)
-  const shown = accounts.slice(0, accounts.length > 4 ? 3 : 4)
-  const selected = accounts.find((account) => account.id === value)
-  if (selected && !shown.includes(selected)) shown[shown.length - 1] = selected
-  const remaining = accounts.filter((account) => !shown.includes(account))
-
-  return (
-    <>
-      <div
-        role="radiogroup"
-        aria-label={t('orderCard.summaryAccount')}
-        className={`${choiceGrid} [&>.wds-list-item]:m-0! [&_.wds-list-item-gridWrapper]:h-full`}
-      >
-        {shown.map((account) => (
-          <ListItem
-            key={account.id}
-            as="div"
-            disabled={disabled}
-            title={
-              account.id === GROUP_IDS.currentAccount
-                ? account.label.replace(/\s+account$/i, '')
-                : account.label
-            }
-            subtitle={account.typeLabel}
-            media={<SpendingAccountAvatar accountId={account.id} />}
-            className={`${featuredChoice} [&_.wds-list-item-view]:min-h-[72px]`}
-            control={
-              <ListItem.Radio
-                name="spending-account"
-                value={account.id}
-                checked={value === account.id}
-                onChange={() => {
-                  if (!disabled) onChange(account.id)
-                }}
-              />
-            }
-          />
-        ))}
-        {remaining.length > 0 && (
-          <ListItem
-            as="div"
-            disabled={disabled}
-            className={featuredChoice}
-            spotlight="inactive"
-            title={
-              <Body as="span" type="body-default">
-                {t('orderCard.addToGroupChoice')}
-              </Body>
-            }
-            media={
-              <ListItem.AvatarView size={32}>
-                <PersonPlus />
-              </ListItem.AvatarView>
-            }
-            control={
-              <ListItem.Navigation
-                onClick={() => {
-                  if (!disabled) setShowAll(true)
-                }}
-              />
-            }
-          />
-        )}
-      </div>
-      <Modal
-        open={showAll && !disabled}
-        onClose={() => setShowAll(false)}
-        scroll="content"
-        title={t('orderCard.addToGroup')}
-        body={
-          <ul
-            className="wds-list list-unstyled m-0! flex flex-col gap-4"
-            role="radiogroup"
-            aria-label={t('orderCard.accounts')}
-          >
-            {remaining.map((account) => (
-              <ListItem
-                key={account.id}
-                disabled={disabled}
-                className={featuredChoice}
-                title={
-                  <Body as="span" type="body-default">
-                    {account.label}
-                  </Body>
-                }
-                subtitle={account.typeLabel}
-                media={<SpendingAccountAvatar accountId={account.id} />}
-                control={
-                  <ListItem.Radio
-                    name="spending-account"
-                    value={account.id}
-                    checked={value === account.id}
-                    onChange={() => {
-                      if (disabled) return
-                      onChange(account.id)
-                      setShowAll(false)
-                    }}
-                  />
-                }
-              />
-            ))}
-          </ul>
-        }
-      />
-    </>
-  )
-}
-
-export function CardTypeChoices({
-  cardType,
-  onTypeChange,
-  onShowComparison,
-  accounts,
-  accountId,
-  onAccountChange,
-}: {
-  cardType: 'debit' | 'credit'
-  onTypeChange: (type: 'debit' | 'credit') => void
-  onShowComparison: () => void
-  accounts: SpendingAccount[]
-  accountId: string | null
-  onAccountChange: (id: string) => void
+  onChange: (id: string | null) => void
 }) {
   const { t } = useLanguage()
   const id = useId()
+  const [query, setQuery] = useState('')
+  const picker = useRef<HTMLDivElement>(null)
+  const options = accounts.map(({ id, label, typeLabel }) => ({
+    value: id,
+    label,
+    secondary: typeLabel,
+  }))
+  const search = query.trim().toLocaleLowerCase()
+  const matches = options.filter(({ label, secondary }) =>
+    `${label} ${secondary}`.toLocaleLowerCase().includes(search),
+  )
+
+  if (!accounts.length) {
+    return <Body role="status" className="m-0!">{t('orderCard.noSpendingAccounts')}</Body>
+  }
+
   return (
-    <div className="flex flex-col">
-      <OrderCardSection
-        titleId={`${id}-type-title`}
-        title={t('orderCard.step.cardType')}
-        action={
-          <Link onClick={onShowComparison} aria-haspopup="dialog">
-            {t('orderCard.compare')}
-          </Link>
-        }
-      >
-        <div role="radiogroup" aria-labelledby={`${id}-type-title`} className={choiceGrid}>
-          {(['debit', 'credit'] as const).map((type) => (
-            <ListItem
-              key={type}
-              as="div"
-              title={t(`orderCard.cardType.${type}`)}
-              subtitle={t(`orderCard.cardType.${type}Description`)}
-              className={featuredChoice}
-              control={
-                <ListItem.Radio
-                  name="card-type"
-                  value={type}
-                  checked={cardType === type}
-                  onChange={() => onTypeChange(type)}
-                />
-              }
-            />
-          ))}
-        </div>
-      </OrderCardSection>
+    <Field id={id} label={t('orderCard.spendingAccountLabel')} className="m-0!">
       <div
-        inert={cardType === 'credit' ? '' : undefined}
-        className="grid grid-rows-[1fr] transition-[grid-template-rows,opacity,visibility] duration-300 inert:invisible inert:grid-rows-[0fr] inert:overflow-hidden inert:opacity-0 motion-reduce:transition-none"
+        ref={picker}
+        className="order-card-account-picker"
+        onFocusCapture={({ target }) => {
+          if (value && target instanceof HTMLInputElement) target.select()
+        }}
       >
-        <div className="min-h-0 min-w-0">
-          <OrderCardSection
-            titleId={`${id}-account-title`}
-            title={t('orderCard.summaryAccount')}
-            className="mt-4"
-          >
-            {accounts.length ? (
-              <SpendingAccountChoices
-                accounts={accounts}
-                value={accountId}
-                onChange={onAccountChange}
-                disabled={cardType !== 'debit'}
-              />
-            ) : (
-              <Body role="status" className="m-0! text-[var(--color-content-secondary)]">
-                {t('orderCard.noSpendingAccounts')}
-              </Body>
-            )}
-          </OrderCardSection>
-        </div>
+        <Typeahead
+          id={id}
+          name="spending-account"
+          initialValue={options.filter((option) => option.value === value)}
+          options={matches}
+          placeholder={t('orderCard.selectAccount')}
+          minQueryLength={0}
+          clearable={false}
+          onInputChange={setQuery}
+          onChange={([option]) => {
+            onChange(option?.value ?? null)
+            if (option) setQuery('')
+          }}
+          onFocus={() => {
+            requestAnimationFrame(() => {
+              picker.current?.querySelector('[role="listbox"]')?.scrollIntoView({ block: 'nearest' })
+            })
+          }}
+          footer={!matches.length && (
+            <li className="p-4" role="status">{t('common.noResultsFound')}</li>
+          )}
+        />
+        <span aria-hidden="true" className="order-card-account-picker__chevron">
+          <ChevronDown size={16} />
+        </span>
       </div>
-    </div>
+    </Field>
   )
 }
 
-export function CardTypeComparison({ open, onClose }: { open: boolean; onClose: () => void }) {
+function CardTypeComparison({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t, language } = useLanguage()
   const rows = [
     ['funding', 'Funding'],
@@ -438,7 +321,7 @@ function CardFormatComparison({ open, onClose }: { open: boolean; onClose: () =>
             <thead className="border-b border-[var(--color-border-neutral)]">
               <tr>
                 <td />
-                {formats.map(({ id }) => (
+                {formats.map((id) => (
                   <th key={id} scope="col">
                     {t(`orderCard.formatChoice.${id}`)}
                   </th>
@@ -451,7 +334,7 @@ function CardFormatComparison({ open, onClose }: { open: boolean; onClose: () =>
                   <th scope="row" className="align-top">
                     {t(`orderCard.formatComparison.${row}`)}
                   </th>
-                  {formats.map(({ id }) => (
+                  {formats.map((id) => (
                     <td key={id} className="align-top">
                       {t(`orderCard.formatComparison.${row}.${id}`)}
                     </td>
@@ -466,32 +349,73 @@ function CardFormatComparison({ open, onClose }: { open: boolean; onClose: () =>
   )
 }
 
-export function CardUseChoices({
-  use,
-  onUseChange,
-  format,
-  onFormatChange,
+export function CardSetupChoices({
+  setup,
+  progress,
+  onChoose,
+  accounts,
+  accountId,
+  onAccountChange,
+  creditAvailable,
   designPermissions,
 }: {
-  use: CardUse
-  onUseChange: (use: CardUse) => void
-  format: CardFormat
-  onFormatChange: (format: CardFormat) => void
+  setup: CardSetup
+  progress: ReturnType<typeof setupProgress>
+  onChoose: (choice: SetupChoice) => void
+  accounts: SpendingAccount[]
+  accountId: string | null
+  onAccountChange: (id: string | null) => void
+  creditAvailable: boolean
   designPermissions?: { designs: CardDesign[]; onChange: (designs: CardDesign[]) => void }
 }) {
   const { t } = useLanguage()
   const id = useId()
-  const [compare, setCompare] = useState(false)
-  const suggestedFormat = CARD_USES.find((option) => option.id === use)?.recommendedFormat
+  const { use, type, format, stage } = setup
+  const [compare, setCompare] = useState<'type' | 'format' | null>(null)
+  const root = useRef<HTMLDivElement>(null)
+  const previousStage = useRef(stage)
+  const { typeLocked, formatLocked, detailsLocked, showAccount, showDesigns } = progress
+
+  useLayoutEffect(() => {
+    if (previousStage.current === stage) return
+    previousStage.current = stage
+    root.current?.querySelector(`[data-setup-section="${stage}"]`)?.scrollIntoView({ block: 'nearest' })
+  }, [stage])
+
+  // A checked radio does not emit change when the user accepts the suggested choice.
+  const acceptDefault = (choice: SetupChoice) => (event: MouseEvent<HTMLDivElement>) => {
+    const { target } = event
+    if (
+      stage === choice.section &&
+      target instanceof HTMLInputElement &&
+      target.type === 'radio' &&
+      target.value === choice.value
+    ) {
+      onChoose(choice)
+    }
+  }
+
+  const compareAction = (section: 'type' | 'format') => (
+    <Button v2 size="sm" priority="tertiary" aria-haspopup="dialog" onClick={() => setCompare(section)}>
+      {t('orderCard.compare')}
+    </Button>
+  )
+
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={root} className="flex flex-col gap-4">
       <OrderCardSection titleId={`${id}-use`} title={t('orderCard.step.cardUse')}>
-        <div role="radiogroup" aria-labelledby={`${id}-use`} className={choiceGrid}>
+        <div
+          role="radiogroup"
+          aria-labelledby={`${id}-use`}
+          className={useGrid}
+          onClick={acceptDefault({ section: 'use', value: use })}
+        >
           {CARD_USES.map(({ id: option, icon: Icon, colors, labelKey }) => (
             <ListItem
               key={option}
               as="div"
-              className={`${featuredChoice} ${colors}`}
+              spotlight={option === 'other' && use !== option ? 'inactive' : undefined}
+              className={`${featuredChoice} ${colors} mt-0! [&_.wds-list-item-gridWrapper]:px-0!`}
               title={t(labelKey)}
               media={
                 <ListItem.AvatarView
@@ -507,124 +431,162 @@ export function CardUseChoices({
                   name="card-use"
                   value={option}
                   checked={use === option}
-                  onChange={() => onUseChange(option)}
+                  onChange={() => onChoose({ section: 'use', value: option })}
                 />
               }
             />
           ))}
         </div>
       </OrderCardSection>
-      <OrderCardSection
-        titleId={`${id}-format`}
-        title={t('orderCard.cardFormatQuestion')}
-        action={
-          <Link onClick={() => setCompare(true)} aria-haspopup="dialog">
-            {t('orderCard.compare')}
-          </Link>
-        }
-      >
-        <div role="radiogroup" aria-labelledby={`${id}-format`} className={choiceGrid}>
-          {formats.map(({ id: option, icon }) => {
-            const unavailable = use === 'subscriptions' && option === 'physical'
-            return (
+
+      <div data-setup-section="type" tabIndex={-1} inert={typeLocked ? '' : undefined}>
+        <OrderCardSection
+          titleId={`${id}-type`}
+          title={t('orderCard.step.cardType')}
+          action={!typeLocked && compareAction('type')}
+        >
+          <div
+            role="radiogroup"
+            aria-labelledby={`${id}-type`}
+            className={choiceGrid}
+            onClick={acceptDefault({ section: 'type', value: type })}
+          >
+            {(['debit', 'credit'] as const).map((option) => (
+              <ListItem
+                key={option}
+                as="div"
+                title={t(`orderCard.cardType.${option}`)}
+                subtitle={t(`orderCard.cardType.${option}Description`)}
+                className={featuredChoice}
+                disabled={option === 'credit' && !creditAvailable}
+                control={
+                  <ListItem.Radio
+                    name="card-type"
+                    value={option}
+                    checked={type === option}
+                    onChange={() => onChoose({ section: 'type', value: option })}
+                  />
+                }
+              />
+            ))}
+          </div>
+        </OrderCardSection>
+      </div>
+
+      <div data-setup-section="format" tabIndex={-1} inert={formatLocked ? '' : undefined}>
+        <OrderCardSection
+          titleId={`${id}-format`}
+          title={t('orderCard.cardFormatTitle')}
+          action={compareAction('format')}
+        >
+          <div
+            role="radiogroup"
+            aria-labelledby={`${id}-format`}
+            className={choiceGrid}
+            onClick={acceptDefault({ section: 'format', value: format })}
+          >
+            {formats.map((option) => (
               <ListItem
                 key={option}
                 as="div"
                 className={featuredChoice}
-                disabled={unavailable}
+                disabled={use === 'subscriptions' && option === 'physical'}
                 title={
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    {t(`orderCard.formatChoice.${option}`)}
-                    {suggestedFormat === option && (
+                    {t(`orderCard.format.${option}`)}
+                    {suggestedFormats[use] === option && (
                       <Tag
                         label={t('orderCard.format.recommended')}
                         sentiment="proposition"
-                        emphasis="elevated"
                         size="small"
                       />
                     )}
                   </span>
                 }
                 subtitle={t(`orderCard.format.${option}Description`)}
-                media={
-                  <ListItem.AvatarView
-                    size={32}
-                    aria-hidden="true"
-                    className="[&_.np-avatar-view-content]:border [&_.np-avatar-view-content]:border-[var(--color-border-neutral)] [&_.np-avatar-view-content]:bg-transparent!"
-                  >
-                    <Image
-                      src={`/assets/order-card-design/${icon}`}
-                      alt=""
-                      loading="eager"
-                      className="size-[var(--circle-icon-size)]! rounded-none! object-contain!"
-                    />
-                  </ListItem.AvatarView>
-                }
                 control={
                   <ListItem.Radio
                     name="card-format"
                     value={option}
                     checked={format === option}
-                    onChange={() => {
-                      if (!unavailable) onFormatChange(option)
-                    }}
+                    onChange={() => onChoose({ section: 'format', value: option })}
                   />
                 }
               />
-            )
-          })}
-        </div>
-      </OrderCardSection>
-      {format === 'physical' && designPermissions && (
-        <OrderCardSection
-          titleId={`${id}-design`}
-          title={t('orderCard.cardDesignQuestion')}
-        >
-          <div role="group" aria-labelledby={`${id}-design`} className={choiceGrid}>
-            {(['standard', 'signature'] as const).map((design) => {
-              const checked = designPermissions.designs.includes(design)
-              return (
-                <ListItem
-                  key={design}
-                  as="div"
-                  className={featuredChoice}
-                  title={
-                    <span className="flex flex-wrap items-center gap-3">
-                      <CardArtwork variant={design} />
-                      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                        {t(`orderCard.design.${design}`)}
-                        <Tag
-                          label={t(
-                            design === 'standard'
-                              ? 'orderCard.free'
-                              : 'orderCard.design.signaturePrice',
-                          )}
-                          size="small"
-                        />
-                      </span>
-                    </span>
-                  }
-                  control={
-                    <ListItem.Checkbox
-                      name="card-design"
-                      value={design}
-                      checked={checked}
-                      onChange={() =>
-                        designPermissions.onChange(
-                          checked
-                            ? designPermissions.designs.filter((item) => item !== design)
-                            : [...designPermissions.designs, design],
-                        )
-                      }
-                    />
-                  }
-                />
-              )
-            })}
+            ))}
           </div>
         </OrderCardSection>
+      </div>
+
+      {(showAccount || showDesigns) && (
+        <div
+          data-setup-section="details"
+          tabIndex={-1}
+          inert={detailsLocked ? '' : undefined}
+          className="flex flex-col gap-4"
+        >
+          {showAccount && (
+            <OrderCardSection titleId={`${id}-account`} title={t('orderCard.summaryAccount')}>
+              <SpendingAccountPicker
+                accounts={accounts}
+                value={accountId}
+                onChange={onAccountChange}
+              />
+            </OrderCardSection>
+          )}
+          {showDesigns && designPermissions && (
+            <OrderCardSection
+              titleId={`${id}-design`}
+              title={t('orderCard.cardDesignQuestion')}
+            >
+              <div role="group" aria-labelledby={`${id}-design`} className={choiceGrid}>
+                {(['standard', 'signature'] as const).map((design) => {
+                  const checked = designPermissions.designs.includes(design)
+                  return (
+                    <ListItem
+                      key={design}
+                      as="div"
+                      className={featuredChoice}
+                      title={
+                        <span className="flex flex-wrap items-center gap-3">
+                          <CardArtwork variant={design} />
+                          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                            {t(`orderCard.design.${design}`)}
+                            <Tag
+                              label={t(
+                                design === 'standard'
+                                  ? 'orderCard.free'
+                                  : 'orderCard.design.signaturePrice',
+                              )}
+                              size="small"
+                            />
+                          </span>
+                        </span>
+                      }
+                      control={
+                        <ListItem.Checkbox
+                          name="card-design"
+                          value={design}
+                          checked={checked}
+                          onChange={() =>
+                            designPermissions.onChange(
+                              checked
+                                ? designPermissions.designs.filter((item) => item !== design)
+                                : [...designPermissions.designs, design],
+                            )
+                          }
+                        />
+                      }
+                    />
+                  )
+                })}
+              </div>
+            </OrderCardSection>
+          )}
+        </div>
       )}
-      <CardFormatComparison open={compare} onClose={() => setCompare(false)} />
+      {compare === 'type' && <CardTypeComparison open onClose={() => setCompare(null)} />}
+      {compare === 'format' && <CardFormatComparison open onClose={() => setCompare(null)} />}
     </div>
   )
 }
