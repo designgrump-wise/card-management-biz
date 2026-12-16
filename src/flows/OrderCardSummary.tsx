@@ -150,7 +150,6 @@ function SummaryEmptyIcon({ src, size = 24 }: { src: string; size?: 20 | 24 }) {
 type Cardholder = { id: string; name: string; imgSrc?: string }
 
 type Props = WalletMotionProps & {
-  isReview: boolean
   members: Cardholder[]
   cardLabel: string
   account?: Pick<SpendingAccount, 'id' | 'label'>
@@ -244,7 +243,6 @@ function EnabledControl({ children }: { children: ReactNode }) {
 }
 
 export function OrderCardSummary({
-  isReview,
   members,
   cardLabel,
   account,
@@ -263,8 +261,6 @@ export function OrderCardSummary({
   onEditControls,
 }: Props) {
   const { t } = useLanguage()
-  const Heading = isReview ? 'h1' : 'h2'
-  const sectionHeading = isReview ? 'h2' : 'h3'
   const notSet = t('orderCard.summary.notSet')
   const selectedUse = CARD_USES.find(({ id }) => id === cardUse)
   const UseIcon = selectedUse?.icon
@@ -297,7 +293,6 @@ export function OrderCardSummary({
 
   return (
     <article
-      aria-live={isReview ? undefined : 'polite'}
       aria-label={
         members.length
           ? `${t('orderCard.summary')} · ${members.map(({ name }) => name).join(', ')}`
@@ -307,9 +302,9 @@ export function OrderCardSummary({
     >
       <div className="flex w-full flex-col items-center gap-1 rounded-[var(--radius-large)]">
         <div className="flex w-full flex-col items-center gap-4">
-          <Heading className="m-0! w-full font-['Wise_Sans:Heavy']! text-[40px]! leading-[34px]! font-normal! not-italic tracking-normal! text-[var(--color-content-primary)]! text-center uppercase [overflow-wrap:anywhere]">
+          <h1 className="m-0! w-full font-['Wise_Sans:Heavy']! text-[40px]! leading-[34px]! font-normal! not-italic tracking-normal! text-[var(--color-content-primary)]! text-center uppercase [overflow-wrap:anywhere]">
             {cardLabel}
-          </Heading>
+          </h1>
           {type === 'credit' && (
             <span className="text-sm font-medium text-[var(--color-content-secondary)]">
               {t('orderCard.cardType.credit')}
@@ -366,7 +361,7 @@ export function OrderCardSummary({
             className={`order-card-wallet__front ${artwork ? 'pt-1!' : 'pt-4!'} ${summaryCardClassName}`}
             header={{
               title: t('orderCard.summary.spend'),
-              as: sectionHeading,
+              as: 'h2',
               actionSecondary: onEditLimits
                 ? {
                     icon: <Edit size={16} />,
@@ -425,7 +420,7 @@ export function OrderCardSummary({
           className={`pt-4! ${summaryCardClassName}`}
           header={{
             title: t('orderCard.summary.controls'),
-            as: sectionHeading,
+            as: 'h2',
             actionSecondary: onEditControls
               ? {
                   icon: <Edit size={16} />,

@@ -84,8 +84,7 @@ const sectionChoice =
   'min-w-0 rounded-[var(--radius-medium)]! border-0! bg-[#fafafa]! p-0! shadow-none! before:inset-x-0! before:rounded-[inherit]! [&_.wds-list-item-gridWrapper]:block! [&_.wds-list-item-view]:flex! [&_.wds-list-item-view]:h-full [&_.wds-list-item-view]:items-center! [&_.wds-list-item-view]:gap-[var(--size-12)]! [&_.wds-list-item-view]:px-[var(--size-16)]! [&_.wds-list-item-view]:py-[var(--oc-choice-padding-y,var(--size-12))]! [&_.wds-list-item-media]:flex! [&_.wds-list-item-media]:shrink-0 [&_.wds-list-item-body]:block! [&_.wds-list-item-body]:min-w-0 [&_.wds-list-item-body]:flex-1 [&_.wds-list-item-control-wrapper]:flex!'
 const sectionCard = 'gap-6 p-6!'
 const sectionCardHeading = 'np-text-body-large-bold m-0! text-[var(--color-content-primary)]!'
-const choiceGrid =
-  'grid auto-rows-fr grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-4'
+const choiceGrid = 'grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2'
 const featuredChoice = `${sectionChoice} has-checked:bg-[var(--color-background-neutral)]! [&_.wds-list-item-title]:font-semibold! [&_.wds-list-item-subtitle]:mt-1`
 
 const accountBadges: Partial<Record<string, readonly [typeof General, string, string]>> = {

@@ -90,18 +90,7 @@ const STEP_LABELS = {
 } as const
 
 type OrderStep = keyof typeof STEP_LABELS
-type OrderProgress = {
-  activeStep: OrderStep
-  formStep: Exclude<OrderStep, 'review'>
-  reachedStep: number
-}
-
 const ORDER_STEPS = Object.keys(STEP_LABELS) as OrderStep[]
-const INITIAL_PROGRESS: OrderProgress = {
-  activeStep: 'cardholder',
-  formStep: 'cardholder',
-  reachedStep: 0,
-}
 
 const LIMIT_PERIODS: Record<string, string> = {
   Monthly: 'month',
@@ -161,7 +150,7 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
   const [query, setQuery] = useState('')
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [spendingAccountId, setSpendingAccountId] = useState<string | null>(null)
-  const [{ activeStep, formStep, reachedStep }, setProgress] = useState(INITIAL_PROGRESS)
+  const [activeStep, setActiveStep] = useState<OrderStep>('cardholder')
   const [finished, setFinished] = useState<{ fromWallet?: DOMRect } | null>(null)
   const [cardLift, setCardLift] = useState(0)
   const reduceMotion = useReducedMotion()
@@ -186,7 +175,6 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
   }
   const [limits, setLimits] = useState<SpendLimit[]>(DEFAULT_LIMITS)
   const searchRef = useRef<HTMLInputElement>(null)
-  const listRef = useRef<HTMLUListElement>(null)
   const flowRef = useRef<HTMLDivElement>(null)
   const reviewRef = useRef<HTMLElement>(null)
   const summaryScrollRef = useRef<HTMLDivElement>(null)
@@ -305,44 +293,15 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
         `${new Intl.NumberFormat('en-GB', { style: 'currency', currency: limit.currency, maximumFractionDigits: 2 }).format(Number(limit.amount)).replace(/\.00$/, '')}/${LIMIT_PERIODS[limit.frequency] ?? limit.frequency}`,
     )
     .join(', ')
-  const hasReached = (step: OrderStep) =>
-    selectedMembers.length > 0 && reachedStep >= ORDER_STEPS.indexOf(step)
-  const teamPhysicalDesign = cardDesigns.at(-1)
-  const previewDesign = isSelf
-    ? hasReached('design')
-      ? selfDesign
-      : undefined
-    : hasReached('use') && (cardFormat === 'digital' || teamPhysicalDesign)
-      ? {
-          ...DEFAULT_SELF_DESIGN,
-          physicalDesign: teamPhysicalDesign ?? DEFAULT_SELF_DESIGN.physicalDesign,
-        }
-      : undefined
-  const summaryArtwork: OrderCardArtwork | undefined =
-    isSubscription && hasReached('use')
-      ? { format: 'subscription' }
-      : previewDesign
-        ? selfCardArtwork(cardFormat, previewDesign)
-        : undefined
-
-  useLayoutEffect(() => {
-    const list = listRef.current
-    if (!list) return
-    const updateScrollbarWidth = () =>
-      list.style.setProperty('--oc-scrollbar', `${list.offsetWidth - list.clientWidth}px`)
-    updateScrollbarWidth()
-    const observer = new ResizeObserver(updateScrollbarWidth)
-    observer.observe(list)
-    return () => observer.disconnect()
-  }, [hasResults, formStep, isFinished])
-
-  const setActiveStep = (step: OrderStep) => {
-    setProgress((current) => ({
-      activeStep: step,
-      formStep: step === 'review' ? current.formStep : step,
-      reachedStep: Math.max(current.reachedStep, ORDER_STEPS.indexOf(step)),
-    }))
-  }
+  const design = isSelf
+    ? selfDesign
+    : {
+        ...DEFAULT_SELF_DESIGN,
+        physicalDesign: cardDesigns.at(-1) ?? DEFAULT_SELF_DESIGN.physicalDesign,
+      }
+  const artwork: OrderCardArtwork = isSubscription
+    ? { format: 'subscription' }
+    : selfCardArtwork(cardFormat, design)
 
   const toggleMember = (id: string) => {
     if (selectedIds.length === 1 && selectedIds.includes(id)) {
@@ -387,9 +346,7 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
   const startAnother = (reuse: boolean) => {
     setQuery('')
     setSelectedIds([])
-    setProgress((current) =>
-      reuse ? { ...INITIAL_PROGRESS, reachedStep: current.reachedStep } : INITIAL_PROGRESS,
-    )
+    setActiveStep('cardholder')
     setFinished(null)
     setReuseSetup(reuse)
     setCustomLabel(null)
@@ -417,7 +374,7 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
         cardFormat={cardFormat}
         cardType={cardType}
         cardCount={selectedMembers.length}
-        artwork={summaryArtwork}
+        artwork={artwork}
         fromWallet={finished.fromWallet}
         recipientNames={selectedMembers.filter(({ id }) => id !== SELF_ID).map(({ name }) => name)}
         onClose={onClose}
@@ -440,46 +397,42 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
           </IconButton>
         }
       />
-      <div
-        className="order-card-flow__layout"
-        data-review={isReview ? '' : undefined}
-        inert={cardLift > 0}
-      >
-        <div inert={isReview} className="order-card-flow__main">
-          <div key={formStep} className="order-card-flow__main-inner">
+      {!isReview ? (
+        <div className="order-card-flow__main">
+          <div key={activeStep} className="order-card-flow__main-inner">
             <div className="order-card-flow__heading">
-              <div className="order-card-flow__heading-copy text-left!">
+              <div className="order-card-flow__heading-copy">
                 <h1 id="order-card-title" className="np-text-title-screen order-card-flow__title">
                   <span
                     className={
-                      formStep !== 'cardholder'
+                      activeStep !== 'cardholder'
                         ? "block font-['Inter:Semi_Bold'] text-[30px] font-semibold not-italic leading-[34.5px] tracking-[-0.63px]"
                         : undefined
                     }
                   >
-                    {formStep === 'limits'
+                    {activeStep === 'limits'
                       ? isSelf
                         ? t('orderCard.limits.headingSelf')
                         : t('orderCard.limits.headingNamed', { names: cardholderNames })
                       : t(
-                          titleKeys[formStep],
-                          formStep === 'use' ? { count: selectedMembers.length } : undefined,
+                          titleKeys[activeStep],
+                          activeStep === 'use' ? { count: selectedMembers.length } : undefined,
                         )}
                   </span>
                 </h1>
-                {formStep === 'cardholder' && (
+                {activeStep === 'cardholder' && (
                   <p className="np-text-body-default order-card-flow__subtitle">
                     {t('orderCard.cardholderDescription')}
                   </p>
                 )}
-                {formStep === 'use' && (
+                {activeStep === 'use' && (
                   <p className="np-text-body-default order-card-flow__subtitle">
                     {t('orderCard.cardUseDescriptionChoice')}
                   </p>
                 )}
               </div>
             </div>
-            {formStep === 'cardholder' ? (
+            {activeStep === 'cardholder' ? (
               <section className="order-card-picker" aria-labelledby="order-card-title">
                 <div className="order-card-picker__search">
                   <SearchInput
@@ -493,10 +446,7 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
                   />
                 </div>
                 {hasResults ? (
-                  <ul
-                    ref={listRef}
-                    className="wds-list list-unstyled order-card-picker__list gap-0!"
-                  >
+                  <ul className="wds-list list-unstyled order-card-picker__list gap-0!">
                     {(showSelf ? [self, ...filteredTeam] : filteredTeam).map((member) => (
                       <CardholderOption
                         member={
@@ -524,7 +474,7 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
               </section>
             ) : (
               <section className="order-card-stage" aria-labelledby="order-card-title">
-                {formStep === 'type' && (
+                {activeStep === 'type' && (
                   <>
                     <CardTypeChoices
                       cardType={cardType}
@@ -540,7 +490,7 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
                     />
                   </>
                 )}
-                {formStep === 'use' && (
+                {activeStep === 'use' && (
                   <CardUseChoices
                     use={cardUse}
                     onUseChange={(value) => {
@@ -560,14 +510,14 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
                     }
                   />
                 )}
-                {formStep === 'design' && (
+                {activeStep === 'design' && (
                   <OrderCardDesign
                     format={cardFormat}
                     design={selfDesign}
                     onChange={setSelfDesign}
                   />
                 )}
-                {formStep === 'limits' && (
+                {activeStep === 'limits' && (
                   <OrderCardLimits
                     limits={limits}
                     onLimitsChange={setLimits}
@@ -578,7 +528,7 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
                     cardholderName={singleMember?.name.trim().split(/\s+/)[0]}
                   />
                 )}
-                {formStep === 'controls' && (
+                {activeStep === 'controls' && (
                   <OrderCardControls
                     controls={effectiveControls}
                     onToggle={(key) =>
@@ -595,7 +545,7 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
             )}
           </div>
           <div className="order-card-flow__footer">
-            {reuseSetup && formStep === 'cardholder' ? (
+            {reuseSetup && activeStep === 'cardholder' ? (
               <div className="grid grid-cols-2 gap-3">
                 <Button
                   v2
@@ -627,10 +577,10 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
                 disabled={continueDisabled}
                 onClick={continueFlow}
               >
-                {formStep === 'controls'
+                {activeStep === 'controls'
                   ? t('common.review')
                   : t(
-                      formStep === 'use'
+                      activeStep === 'use'
                         ? cardFormat === 'physical'
                           ? 'orderCard.continuePhysical'
                           : 'orderCard.continueDigital'
@@ -640,63 +590,56 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
             )}
           </div>
         </div>
+      ) : (
         <section
           ref={reviewRef}
-          tabIndex={isReview ? -1 : undefined}
-          aria-label={t(isReview ? 'orderCard.review.title' : 'orderCard.summary')}
+          tabIndex={-1}
+          aria-label={t('orderCard.review.title')}
           className="order-card-summary outline-none"
+          inert={cardLift > 0 ? '' : undefined}
         >
           <div ref={summaryScrollRef} className="order-card-summary__scroll">
             <div className="order-card-summary__inner">
               <OrderCardSummary
-                isReview={isReview}
                 members={selectedMembers}
-                cardLabel={
-                  selectedMembers.length && !hasReached('use')
-                    ? t('orderCard.label.card', { name: cardholderNames })
-                    : cardLabel
-                }
-                account={hasReached('type') ? selectedAccount : undefined}
-                type={hasReached('type') ? cardType : undefined}
-                use={hasReached('use') ? cardUse : null}
-                format={hasReached('use') ? cardFormat : null}
-                spendLimit={hasReached('limits') ? limitSummary || undefined : undefined}
-                vendor={
-                  hasReached('limits') && isSubscription ? vendor.trim() || undefined : undefined
-                }
-                controls={hasReached('use') ? effectiveControls : undefined}
-                artwork={summaryArtwork}
+                cardLabel={cardLabel}
+                account={selectedAccount}
+                type={cardType}
+                use={cardUse}
+                format={cardFormat}
+                spendLimit={limitSummary || undefined}
+                vendor={isSubscription ? vendor.trim() || undefined : undefined}
+                controls={effectiveControls}
+                artwork={artwork}
                 walletCardRef={walletCardRef}
                 cardLift={cardLift}
                 onCardLiftComplete={landCard}
-                onEditAccount={isReview ? () => setActiveStep('type') : undefined}
-                onEditLimits={isReview ? () => setActiveStep('limits') : undefined}
-                onEditControls={isReview ? () => setActiveStep('controls') : undefined}
+                onEditAccount={() => setActiveStep('type')}
+                onEditLimits={() => setActiveStep('limits')}
+                onEditControls={() => setActiveStep('controls')}
               />
             </div>
           </div>
-          {isReview && (
-            <div className="sticky bottom-0 z-1 shrink-0 border-t border-[var(--color-border-neutral)] bg-white px-4 pt-4 pb-6">
-              <div className="order-card-summary__inner">
-                <Button
-                  v2
-                  size="lg"
-                  priority="primary"
-                  block
-                  disabled={continueDisabled || cardLift > 0}
-                  onClick={finishOrder}
-                >
-                  {t(
-                    cardFormat === 'digital'
-                      ? 'orderCard.review.createCard'
-                      : 'orderCard.review.orderCard',
-                  )}
-                </Button>
-              </div>
+          <div className="sticky bottom-0 z-1 shrink-0 border-t border-[var(--color-border-neutral)] bg-[var(--color-background-screen)] px-4 pt-4 pb-6">
+            <div className="order-card-summary__inner">
+              <Button
+                v2
+                size="lg"
+                priority="primary"
+                block
+                disabled={continueDisabled || cardLift > 0}
+                onClick={finishOrder}
+              >
+                {t(
+                  cardFormat === 'digital'
+                    ? 'orderCard.review.createCard'
+                    : 'orderCard.review.orderCard',
+                )}
+              </Button>
             </div>
-          )}
+          </div>
         </section>
-      </div>
+      )}
     </div>
   )
 }
