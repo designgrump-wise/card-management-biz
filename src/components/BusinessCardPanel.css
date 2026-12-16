@@ -1,25 +1,53 @@
+:root {
+  --business-card-panel-width: 400px;
+}
+
+/* The top bar and the entire cards page share the same scroll container. */
+@media (min-width: 1100px) {
+  .composable-layout:has(.business-cards) {
+    transition: margin-right 350ms cubic-bezier(0, .94, .62, 1);
+  }
+
+  .composable-layout:has(.business-cards--panel-open) {
+    margin-right: var(--business-card-panel-width);
+  }
+}
+
 .business-card-panel.sliding-panel {
   box-sizing: border-box;
-  width: min(100%, 400px);
-  max-width: 400px;
-  min-width: 0;
-  inset-block-end: auto;
-  padding: 0;
-  overflow: visible;
-  border: 0;
-  border-radius: var(--radius-large);
-  background: transparent;
-  box-shadow: none;
+  width: min(100%, var(--business-card-panel-width));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-background-elevated);
+  border-left: 1px solid var(--color-border-neutral);
+}
+
+@media (max-width: 1099.98px) {
+  .business-card-panel.sliding-panel {
+    box-shadow: 0 12px 28px var(--color-border-neutral);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .composable-layout:has(.business-cards),
+  .business-card-panel.sliding-panel {
+    transition: none;
+  }
 }
 
 .business-card-selection.wds-card-container {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--size-32);
   min-width: 0;
+  min-height: 100%;
   padding: var(--size-56) var(--size-24);
   overflow: visible;
+  border: 0;
+  border-radius: 0;
 }
 
 .business-card-panel__close {

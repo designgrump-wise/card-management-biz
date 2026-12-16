@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import Image from '@/components/PrototypeImage'
 import {
   Button, CardContainer, CardWidget, CircularButton, IconButton, Input, ListItem, Modal,
@@ -28,6 +28,7 @@ export function BusinessCardPanel({ card, onUpdate, onClose, onNavigateCard, spe
   onNavigateCard?: (cardId: string) => void
   spendingLinks?: ReactNode
 }) {
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
   const [dialog, setDialog] = useState<Dialog>(null)
   const currency = card.currency ?? 'GBP'
   const money = (value: number) => formatCardMoney(value, currency)
@@ -38,6 +39,10 @@ export function BusinessCardPanel({ card, onUpdate, onClose, onNavigateCard, spe
   const titles = {
     pin: 'Show pin', details: 'Card details', limit: 'Update card limit', vendor: 'Vendor lock',
   }
+
+  useEffect(() => {
+    closeButtonRef.current?.focus()
+  }, [])
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
@@ -60,9 +65,9 @@ export function BusinessCardPanel({ card, onUpdate, onClose, onNavigateCard, spe
     setDialog(null)
   }
 
-  return <CardContainer as="section" spotlight="active" padding="none" className="business-card-selection" aria-label={`${card.title}, card ending ${card.lastFour}`}>
+  return <CardContainer as="section" padding="none" className="business-card-selection" aria-label={`${card.title}, card ending ${card.lastFour}`}>
     <div className="business-card-panel__close">
-      <IconButton size={32} priority="minimal" aria-label="Close card panel" onClick={onClose}>
+      <IconButton ref={closeButtonRef} size={32} priority="minimal" aria-label="Close card panel" onClick={onClose}>
         <Cross size={16} />
       </IconButton>
     </div>

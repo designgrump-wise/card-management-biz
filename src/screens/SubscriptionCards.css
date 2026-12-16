@@ -22,6 +22,17 @@
   table-layout: fixed;
 }
 
+.subscription-cards .subscription-cards__table .np-table-cell--action > div {
+  display: grid;
+  place-items: center;
+  background: none;
+}
+
+.subscription-cards .subscription-cards__table .np-table-cell--action .tw-chevron {
+  display: inline-block;
+  margin: 0;
+}
+
 .subscription-cards__strong {
   font-family: 'Inter:Semi_Bold', sans-serif;
   font-size: 14px;

@@ -1,4 +1,5 @@
-import { useState, type ComponentType, type ReactNode } from "react"
+import { useRef, useState, type ComponentType, type ReactNode } from "react"
+import { createPortal } from "react-dom"
 import {
   AvatarView,
   Button,
@@ -15,6 +16,7 @@ import {
   ArrowUp,
   CardDetail,
   ChevronDown,
+  ChevronRight,
   Team,
 } from "@transferwise/icons"
 import { getCardStatus, type CardDetail as CardRecord } from "@shared/data/card-details"
@@ -166,6 +168,7 @@ export function BusinessCards({
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc")
   const [limitSortMetric, setLimitSortMetric] = useState<"amount" | "percentage">("percentage")
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
   const cards: BusinessCard[] = cardDetails.flatMap((card) =>
     !card.subscriptionId && card.lastFour && card.image ? [{
       ...card,
@@ -323,7 +326,7 @@ export function BusinessCards({
   })
 
   return (
-    <div className="business-cards">
+    <div className={`business-cards${selectedCard ? " business-cards--panel-open" : ""}`}>
       <div className="business-cards__toolbar flex-wrap">
         <div className="business-cards__filters">
           <CardFilter
@@ -382,133 +385,138 @@ export function BusinessCards({
       <span className="sr-only" role="status">
         Sorted by {sortLabel}, {orderLabel.toLowerCase()}.
       </span>
-      <div
-        className={`business-cards__workspace${
-          selectedCard ? " business-cards__workspace--panel-open" : ""
-        }`}
-      >
-        <div className="business-cards__table-wrap">
-          <div
-            role="region"
-            aria-label="Business cards"
-            tabIndex={0}
-            className="np-table-outer-container np-table-outer-container--full-width business-cards__table"
-          >
-            <div className="np-table-container">
-              <div className="np-table-inner-container">
-                <table className="np-table" aria-label="Business cards">
-                  <thead>
-                    <tr>
-                      {sortColumns.map(({ value, label }) => {
-                        const active = sortBy === value
-                        const nextDirection = active
-                          ? sortDirection === "asc" ? "descending" : "ascending"
-                          : value === "limit" ? "descending" : "ascending"
-                        return (
-                          <th
-                            key={value}
-                            scope="col"
-                            aria-sort={active ? sortDirection === "asc" ? "ascending" : "descending" : "none"}
-                            aria-description={value === "limit" && active ? `Sorted by ${limitSortMetric === "percentage" ? "percentage of limit used" : "limit amount"}` : undefined}
-                            className={`np-table-header np-table-header--left business-cards__header--${value} w-[calc((100%_-_40px)/5)] min-w-0! p-0!`}
-                          >
-                            {value === "limit" ? (
-                              <SelectInput
-                                size="sm"
-                                value={active ? `${limitSortMetric}-${sortDirection}` : undefined}
-                                items={limitSortOptions.map(option => ({ type: "option", value: option.value }))}
-                                renderValue={selected => limitSortOptions.find(option => option.value === selected)?.label}
-                                onChange={selected => {
-                                  const option = limitSortOptions.find(option => option.value === selected)
-                                  if (!option) return
-                                  setSortBy("limit")
-                                  setLimitSortMetric(option.metric)
-                                  setSortDirection(option.direction)
-                                }}
-                                renderTrigger={() => (
-                                  <SelectInputTriggerButton
-                                    aria-label={`Sort Limit column${active ? `, ${limitSortMetric === "percentage" ? "percentage used" : "amount"}, ${sortDirection === "asc" ? "lowest" : "highest"} first` : ""}`}
-                                    className="flex min-h-[60px] w-full cursor-pointer items-center gap-1.5 rounded-[inherit] border-0 bg-transparent px-2! py-3! text-left font-semibold text-inherit hover:bg-[var(--color-background-screen-hover)] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[var(--color-interactive-primary)]"
-                                  >
-                                    {label}
-                                    <span aria-hidden="true" className={`flex shrink-0 ${active ? "opacity-100" : "opacity-40"}`}>
-                                      {active && sortDirection === "asc" ? <ArrowUp size={16} /> : <ArrowDown size={16} />}
-                                    </span>
-                                    <span aria-hidden="true" className="ml-auto flex shrink-0">
-                                      <ChevronDown size={16} />
-                                    </span>
-                                  </SelectInputTriggerButton>
-                                )}
-                              />
-                            ) : <button
-                              type="button"
-                              onClick={() => handleSort(value)}
-                              aria-label={`Sort by ${label}, ${nextDirection}`}
-                              className="flex min-h-[60px] w-full cursor-pointer items-center gap-1.5 rounded-[inherit] border-0 bg-transparent px-2! py-4! text-left font-semibold text-inherit hover:bg-[var(--color-background-screen-hover)] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[var(--color-interactive-primary)]"
-                            >
-                              {label}
-                              <span aria-hidden="true" className={`flex shrink-0 ${active ? "opacity-100" : "opacity-40"}`}>
-                                {active && sortDirection === "asc" ? <ArrowUp size={16} /> : <ArrowDown size={16} />}
-                              </span>
-                            </button>}
-                          </th>
-                        )
-                      })}
-                      <th scope="col" className="np-table-header np-table-header--action">
-                        <span className="sr-only">Action</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.length ? rows.map((row) => (
-                      <tr
-                        key={row.id}
-                        className="np-table-row np-table-row--clickable cursor-pointer"
-                        onClick={() => setSelectedCardId(row.id)}
-                      >
-                        {row.cells.map((cell, index) => (
-                          <td key={index} className={`np-table-cell np-table-cell--left ${cell.className}`}>
-                            {cell.children}
-                          </td>
-                        ))}
-                        <td className="np-table-cell np-table-cell--action">
-                          <button
+      <div className="business-cards__table-wrap">
+        <div
+          role="region"
+          aria-label="Business cards"
+          tabIndex={0}
+          className="np-table-outer-container np-table-outer-container--full-width business-cards__table"
+        >
+          <div className="np-table-container">
+            <div className="np-table-inner-container">
+              <table className="np-table" aria-label="Business cards">
+                <thead>
+                  <tr>
+                    {sortColumns.map(({ value, label }) => {
+                      const active = sortBy === value
+                      const nextDirection = active
+                        ? sortDirection === "asc" ? "descending" : "ascending"
+                        : value === "limit" ? "descending" : "ascending"
+                      return (
+                        <th
+                          key={value}
+                          scope="col"
+                          aria-sort={active ? sortDirection === "asc" ? "ascending" : "descending" : "none"}
+                          aria-description={value === "limit" && active ? `Sorted by ${limitSortMetric === "percentage" ? "percentage of limit used" : "limit amount"}` : undefined}
+                          className={`np-table-header np-table-header--left business-cards__header--${value} w-[calc((100%_-_40px)/5)] min-w-0! p-0!`}
+                        >
+                          {value === "limit" ? (
+                            <SelectInput
+                              size="sm"
+                              value={active ? `${limitSortMetric}-${sortDirection}` : undefined}
+                              items={limitSortOptions.map(option => ({ type: "option", value: option.value }))}
+                              renderValue={selected => limitSortOptions.find(option => option.value === selected)?.label}
+                              onChange={selected => {
+                                const option = limitSortOptions.find(option => option.value === selected)
+                                if (!option) return
+                                setSortBy("limit")
+                                setLimitSortMetric(option.metric)
+                                setSortDirection(option.direction)
+                              }}
+                              renderTrigger={() => (
+                                <SelectInputTriggerButton
+                                  aria-label={`Sort Limit column${active ? `, ${limitSortMetric === "percentage" ? "percentage used" : "amount"}, ${sortDirection === "asc" ? "lowest" : "highest"} first` : ""}`}
+                                  className="flex min-h-[60px] w-full cursor-pointer items-center gap-1.5 rounded-[inherit] border-0 bg-transparent px-2! py-3! text-left font-semibold text-inherit hover:bg-[var(--color-background-screen-hover)] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[var(--color-interactive-primary)]"
+                                >
+                                  {label}
+                                  <span aria-hidden="true" className={`flex shrink-0 ${active ? "opacity-100" : "opacity-40"}`}>
+                                    {active && sortDirection === "asc" ? <ArrowUp size={16} /> : <ArrowDown size={16} />}
+                                  </span>
+                                  <span aria-hidden="true" className="ml-auto flex shrink-0">
+                                    <ChevronDown size={16} />
+                                  </span>
+                                </SelectInputTriggerButton>
+                              )}
+                            />
+                          ) : <button
                             type="button"
-                            aria-label={`View ${row.label} card details`}
-                            className="cursor-pointer border-0 p-0! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-interactive-primary)]"
-                          />
+                            onClick={() => handleSort(value)}
+                            aria-label={`Sort by ${label}, ${nextDirection}`}
+                            className="flex min-h-[60px] w-full cursor-pointer items-center gap-1.5 rounded-[inherit] border-0 bg-transparent px-2! py-4! text-left font-semibold text-inherit hover:bg-[var(--color-background-screen-hover)] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[var(--color-interactive-primary)]"
+                          >
+                            {label}
+                            <span aria-hidden="true" className={`flex shrink-0 ${active ? "opacity-100" : "opacity-40"}`}>
+                              {active && sortDirection === "asc" ? <ArrowUp size={16} /> : <ArrowDown size={16} />}
+                            </span>
+                          </button>}
+                        </th>
+                      )
+                    })}
+                    <th scope="col" className="np-table-header np-table-header--action">
+                      <span className="sr-only">Action</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.length ? rows.map((row) => (
+                    <tr
+                      key={row.id}
+                      className="np-table-row np-table-row--clickable cursor-pointer"
+                      onClick={() => setSelectedCardId(row.id)}
+                    >
+                      {row.cells.map((cell, index) => (
+                        <td key={index} className={`np-table-cell np-table-cell--left ${cell.className}`}>
+                          {cell.children}
                         </td>
-                      </tr>
-                    )) : (
-                      <tr className="np-table-row">
-                        <td colSpan={6} className="np-table-cell np-text-body-default-bold">
-                          {t("common.noResultsFound")}
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
+                      ))}
+                      <td className="np-table-cell np-table-cell--action">
+                        <button
+                          type="button"
+                          ref={selectedCard?.id === row.id ? triggerRef : undefined}
+                          aria-label={`View ${row.label} card details`}
+                          aria-expanded={selectedCard?.id === row.id}
+                          className="cursor-pointer border-0 p-0! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-interactive-primary)]"
+                        >
+                          <ChevronRight size={16} />
+                        </button>
+                      </td>
+                    </tr>
+                  )) : (
+                    <tr className="np-table-row">
+                      <td colSpan={6} className="np-table-cell np-text-body-default-bold">
+                        {t("common.noResultsFound")}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
+      </div>
+      {createPortal(
         <SlidingPanel
           className="business-card-panel"
           open={selectedCard !== null}
           position="right"
+          slidingPanelPositionFixed
         >
           {selectedCard && (
             <BusinessCardPanel
               key={selectedCard.id}
               card={selectedCard}
               onUpdate={(changes) => onUpdateCard(selectedCard.id, changes)}
-              onClose={() => setSelectedCardId(null)}
+              onClose={() => {
+                triggerRef.current?.focus({ preventScroll: true })
+                setSelectedCardId(null)
+              }}
               onNavigateCard={onNavigateCard}
               spendingLinks={renderSpendingLinks?.(selectedCard)}
             />
           )}
-        </SlidingPanel>
-      </div>
+        </SlidingPanel>,
+        document.body,
+      )}
     </div>
   )
 }
