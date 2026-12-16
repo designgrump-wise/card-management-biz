@@ -184,22 +184,19 @@ body.app-resizing .sidebar-toggle-backdrop .close {
 
 @media (min-width: 840px) {
   .composable-layout .column-layout-main {
-    max-width: 936px;
-    margin: 0 auto;
     padding: 0 24px;
   }
 }
 
 @media (min-width: 1160px) {
   .composable-layout .column-layout-main {
-    max-width: 976px;
-    margin: 0 auto;
     padding: 0 44px;
   }
 }
 
-.composable-layout .column-layout-main--fluid {
-  max-width: none;
+/* The shell provides the gutters so the Wise container's full width is usable. */
+.column-layout-main > .container-content {
+  --wds-container-padding-inline: 0px;
 }
 
 .container-content {

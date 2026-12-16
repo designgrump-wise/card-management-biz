@@ -1,8 +1,6 @@
 .card-detail {
   width: 100%;
-  max-width: 1160px;
   min-width: 0;
-  margin-inline: auto;
   container: card-detail / inline-size;
   color: var(--color-content-primary);
   font-family: 'Inter:Regular', sans-serif;

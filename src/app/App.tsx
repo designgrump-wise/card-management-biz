@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { SnackbarProvider } from '@transferwise/components';
+import { Container, SnackbarProvider } from '@transferwise/components';
 import { ScreenGallery, GALLERY_CSS } from '../components/ScreenGallery';
 import { LanguageProvider, useLanguage } from '../context/Language';
 import { DatasetProvider, useDataset } from '../context/Dataset';
@@ -14,7 +14,7 @@ import { AccountIdentity } from '../components/AccountIdentity';
 import { SidebarToggleBackdrop } from '../components/SidebarToggleBackdrop';
 import { scrollAppToTop } from '../utils/appScroll';
 import { MobileNav } from '../components/MobileNav';
-import { PrototypeSettings } from '../components/PrototypeSettings';
+import { PrototypeSettings, type CardWidth } from '../components/PrototypeSettings';
 import { Home } from '../screens/Home';
 import { Cards } from '../screens/Cards';
 import { SubscriptionCards } from '../screens/SubscriptionCards';
@@ -290,6 +290,7 @@ function AppInner() {
   const [accountType, setAccountType] = useState<AccountType>(() => params.get('account') === 'personal' ? 'personal' : 'business');
   const [activeFlow, setActiveFlow] = useState<ActiveFlow>(null);
   const [balanceHidden, setBalanceHidden] = useState(false);
+  const [cardWidth, setCardWidth] = useState<CardWidth>('standard');
   const [cardChanges, setCardChanges] = useState<Record<string, Partial<CardDetail>>>({});
   const directory = useCardholders(accountType === 'business');
   const allCards = useAllCards(accountType);
@@ -663,12 +664,16 @@ function AppInner() {
   }, [subPage]);
 
   const editingPolicy = activeNavItem === 'Policies' && policyEditorBack !== null;
-  const isFluidLayout = subPage?.type === 'card-details' || (!subPage && (
+  const isBusinessCardPage = accountType === 'business' && !selectedTransaction && (
+    subPage ? subPage.type === 'card-details' : activeNavItem === 'Cards' || activeNavItem === 'Subscription cards'
+  );
+  const isFluidLayout = !subPage && (
     activeNavItem === 'Card requests' ||
     activeNavItem === 'Expenses' ||
     (accountType === 'business' && activeNavItem === 'Budgets') ||
     (accountType !== 'business' && activeNavItem === 'Cards')
-  ));
+  );
+  const contentWidth = isBusinessCardPage ? cardWidth : isFluidLayout ? 'fluid' : 'standard';
   const showBack = editingPolicy || selectedTransaction !== null || ['Account', 'Transactions', 'Insights'].includes(activeNavItem) || subPage !== null;
   const showBackClass = (editingPolicy || selectedTransaction !== null || activeNavItem === 'Account' || subPage !== null) ? ' topbar-wrapper--show-back' : '';
   // Transactions and Insights are reached from the sidebar above 840px, so they
@@ -1043,16 +1048,16 @@ function AppInner() {
           <TopBar accountIdentity={accountIdentity} onMenuToggle={() => setIsMobileMenuOpen(true)} showBack={showBack} onBack={handleBack} />
         </div>
 
-        <div className={`column-layout-main${isFluidLayout ? ' column-layout-main--fluid' : ''}`}>
-          <main className="container-content" id="main">
+        <div className="column-layout-main">
+          <Container as="main" size={contentWidth} className="container-content" id="main">
             <ScreenSkeleton name={`screen-${accountType}-${selectedTransaction ? 'transaction-details' : subPage ? `detail-${subPage.type}` : activeNavItem.toLowerCase().replaceAll(' ', '-')}`}>
               {renderContent()}
             </ScreenSkeleton>
-          </main>
+          </Container>
         </div>
       </div>
 
-      <PrototypeSettings />
+      <PrototypeSettings cardWidth={isBusinessCardPage ? cardWidth : undefined} onCardWidthChange={setCardWidth} />
     </div>
     </SnackbarProvider>
   );

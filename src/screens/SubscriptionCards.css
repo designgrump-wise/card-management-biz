@@ -1,4 +1,5 @@
 .subscription-cards {
+  container: subscription-cards / inline-size;
   --subscription-cards-neutral: rgba(62, 59, 7, 0.07);
   width: 100%;
   min-width: 0;
@@ -101,7 +102,14 @@
   gap: var(--size-32);
 }
 
-@media (max-width: 700px) {
+@container subscription-cards (min-width: 760px) {
+  .subscription-cards__summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--size-32);
+  }
+}
+
+@container subscription-cards (max-width: 700px) {
   .subscription-cards__table .np-table,
   .subscription-cards__table tbody {
     display: block;

@@ -8,7 +8,13 @@ import { useShimmer } from '../context/Shimmer';
 import { currencyMeta } from '@shared/data/currency-rates';
 import { Flag } from '@wise/art';
 
-export function PrototypeSettings() {
+const cardWidths = ['standard', 'narrow', 'compact', 'fluid'] as const;
+export type CardWidth = (typeof cardWidths)[number];
+
+export function PrototypeSettings({ cardWidth, onCardWidthChange }: {
+  cardWidth?: CardWidth;
+  onCardWidthChange?: (width: CardWidth) => void;
+}) {
   const { isScreenModeDark, setScreenMode } = useTheme();
   const { consumerName, setConsumerName, businessName, setBusinessName, consumerHomeCurrency, setConsumerHomeCurrency, businessHomeCurrency, setBusinessHomeCurrency } = usePrototypeNames();
   const { language, setLanguage, t } = useLanguage();
@@ -46,6 +52,19 @@ export function PrototypeSettings() {
               checked={shimmerMode}
               onChange={setShimmerMode}
             />
+            {cardWidth && onCardWidthChange && (
+              <Field label={t('settings.cardWidth')} className="m-0!">
+                <SelectInput<CardWidth>
+                  size="md"
+                  value={cardWidth}
+                  onChange={onCardWidthChange}
+                  items={cardWidths.map(value => ({ type: 'option' as const, value }))}
+                  renderValue={value => (
+                    <SelectInputOptionContent title={t(`settings.width.${value}`)} />
+                  )}
+                />
+              </Field>
+            )}
             <div>
               <label className="np-text-title-group" style={{ display: 'block', marginBottom: 8 }}>
                 {t('settings.appearance')}

@@ -201,7 +201,7 @@ export function BusinessCards({
           children: (
             <div className="business-cards__card">
               <div className="business-cards__thumbnail">
-                <CardThumbnail size="small" image={card.image} />
+                <CardThumbnail size="medium" image={card.image} />
                 {overlayIcon && (
                   <span className="business-cards__card-overlay" aria-hidden="true">
                     <img src={`${tableAssetPath}/${overlayIcon}`} alt="" />

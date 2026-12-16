@@ -69,7 +69,7 @@ export function SubscriptionOverview({
         />
       )}
 
-      <div className="grid min-w-0 grid-cols-1 gap-4 min-[1100px]:grid-cols-3 min-[1100px]:gap-8">
+      <div className="subscription-cards__summary grid min-w-0 grid-cols-1 gap-4">
         <CardWidget
           className="subscription-summary-card"
           header={{ title: t('cards.monthlyDedicatedSpend') }}
