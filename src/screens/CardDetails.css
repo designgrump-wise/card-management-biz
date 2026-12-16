@@ -115,13 +115,6 @@
   padding-top: 4px;
 }
 
-@container card-detail (min-width: 840px) {
-  .card-detail__panel .wds-card-widget__header,
-  .card-detail__panel .wds-card-widget__content {
-    max-width: 360px;
-  }
-}
-
 .card-detail__panel .wds-card-widget__title {
   flex-basis: 0;
   font-family: 'Inter:Medium', sans-serif;
