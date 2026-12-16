@@ -663,6 +663,12 @@ function AppInner() {
   }, [subPage]);
 
   const editingPolicy = activeNavItem === 'Policies' && policyEditorBack !== null;
+  const isFluidLayout = !subPage && (
+    activeNavItem === 'Card requests' ||
+    activeNavItem === 'Expenses' ||
+    (accountType === 'business' && activeNavItem === 'Budgets') ||
+    (accountType !== 'business' && activeNavItem === 'Cards')
+  );
   const showBack = editingPolicy || selectedTransaction !== null || ['Account', 'Transactions', 'Insights'].includes(activeNavItem) || subPage !== null;
   const showBackClass = (editingPolicy || selectedTransaction !== null || activeNavItem === 'Account' || subPage !== null) ? ' topbar-wrapper--show-back' : '';
   // Transactions and Insights are reached from the sidebar above 840px, so they
@@ -1023,7 +1029,7 @@ function AppInner() {
           <TopBar accountIdentity={accountIdentity} onMenuToggle={() => setIsMobileMenuOpen(true)} showBack={showBack} onBack={handleBack} />
         </div>
 
-        <div className={`column-layout-main${['Cards', 'Card requests', 'Expenses', ...(accountType === 'business' ? ['Subscription cards', 'Budgets'] : [])].includes(activeNavItem) && !subPage ? ' column-layout-main--fluid' : ''}`}>
+        <div className={`column-layout-main${isFluidLayout ? ' column-layout-main--fluid' : ''}`}>
           <main className="container-content" id="main">
             <ScreenSkeleton name={`screen-${accountType}-${selectedTransaction ? 'transaction-details' : subPage ? `detail-${subPage.type}` : activeNavItem.toLowerCase().replaceAll(' ', '-')}`}>
               {renderContent()}

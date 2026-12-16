@@ -408,7 +408,7 @@ export function BusinessCards({
                           scope="col"
                           aria-sort={active ? sortDirection === "asc" ? "ascending" : "descending" : "none"}
                           aria-description={value === "limit" && active ? `Sorted by ${limitSortMetric === "percentage" ? "percentage of limit used" : "limit amount"}` : undefined}
-                          className={`np-table-header np-table-header--left business-cards__header--${value} w-[calc((100%_-_40px)/5)] min-w-0! p-0!`}
+                          className={`np-table-header np-table-header--left business-cards__header--${value} min-w-0! p-0!`}
                         >
                           {value === "limit" ? (
                             <SelectInput

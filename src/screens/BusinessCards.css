@@ -64,6 +64,10 @@
   border-collapse: collapse;
   background: var(--color-background-screen);
 }
+/* Leave room for the thumbnail and let the other columns share the remaining space. */
+.business-cards__header--card {
+  width: 24%;
+}
 .business-cards__table .np-table-header--action,.business-cards__table .np-table-cell--action {
   width: 40px;
   min-width: 40px;
@@ -166,7 +170,7 @@
 }
 .business-cards__card-label {
   display: block;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .business-cards__secondary {
   display: block;
@@ -258,12 +262,8 @@
   ) {
     display: none;
   }
-  .business-cards--panel-open :is(.business-cards__header--holder, .business-cards__header--card) {
-    width: calc((100% - 40px) / 2) !important;
-  }
-  .business-cards--panel-open .business-cards__card-label {
-    white-space: normal;
-    overflow-wrap: anywhere;
+  .business-cards--panel-open .business-cards__header--card {
+    width: auto;
   }
 }
 .business-card-drawer__body {
