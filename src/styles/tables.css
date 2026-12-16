@@ -1,0 +1,161 @@
+/* Shared Neptune table appearance; section styles retain columns and mobile layouts. */
+.np-table-outer-container,
+.order-card-comparison {
+  color: var(--color-content-primary);
+  font-family: 'Inter:Regular', var(--font-family, sans-serif);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 21.7px;
+  letter-spacing: -0.084px;
+  border-radius: 8px;
+}
+
+.np-table-outer-container .np-table-container {
+  padding: 0;
+  background: transparent;
+}
+
+.np-table-outer-container .np-table-inner-container {
+  background: transparent;
+  border-radius: 0;
+}
+
+.np-table-outer-container .np-table,
+.order-card-comparison table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-background-screen);
+}
+
+.np-table-outer-container .np-table-header,
+.order-card-comparison thead th {
+  height: 60px;
+  min-inline-size: 0;
+  padding: 20px 8px;
+  background: var(--color-background-neutral);
+  color: var(--color-content-primary);
+  vertical-align: middle;
+}
+
+.np-table-outer-container .np-table-header:first-child,
+.order-card-comparison thead th:first-child {
+  border-start-start-radius: 8px;
+}
+
+.np-table-outer-container .np-table-header:last-child,
+.order-card-comparison thead th:last-child {
+  border-start-end-radius: 8px;
+}
+
+.np-table-outer-container .np-table-header-content,
+.order-card-comparison th {
+  padding-block: 0;
+  color: var(--color-content-primary);
+  font-family: 'Inter:Semi_Bold', var(--font-family, sans-serif);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 21.7px;
+  letter-spacing: -0.084px;
+}
+
+.np-table-outer-container .np-table-cell,
+.order-card-comparison tbody :is(th, td) {
+  height: 88px;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--color-border-neutral);
+  background: transparent;
+  vertical-align: middle;
+}
+
+.np-table-outer-container :is(.np-table-row--cosmetic, .np-table-row--separator) {
+  display: none;
+}
+
+.np-table-outer-container .np-table-row--clickable:hover {
+  background: var(--color-background-screen-hover);
+}
+
+.np-table-outer-container .np-table-cell :is(
+  .np-text-body-default,
+  .wds-text-body-default,
+  .np-text-body-large,
+  .wds-text-body-large
+) {
+  font-family: 'Inter:Regular', var(--font-family, sans-serif);
+  font-size: 14px;
+  line-height: 21.7px;
+  letter-spacing: -0.084px;
+}
+
+.np-table-outer-container .np-table-cell :is(
+  .np-text-body-default-bold,
+  .wds-text-body-default-bold,
+  .np-text-body-large-bold,
+  .wds-text-body-large-bold
+) {
+  font-family: 'Inter:Semi_Bold', var(--font-family, sans-serif);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 21.7px;
+  letter-spacing: -0.084px;
+}
+
+.np-table-outer-container .wds-tag {
+  border-radius: 8px;
+  padding: 1px 6px;
+  font-family: 'Inter:Semi_Bold', var(--font-family, sans-serif);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 21.7px;
+  letter-spacing: -0.084px;
+}
+
+.np-table-outer-container .wds-tag--neutral {
+  background: var(--color-background-neutral);
+  color: var(--color-content-secondary);
+}
+
+.np-table-outer-container .wds-tag--warning {
+  background: var(--color-sentiment-background-surface);
+  color: var(--color-sentiment-content-primary);
+}
+
+.np-table-outer-container .np-table-header--action,
+.np-table-outer-container .np-table-cell--action {
+  width: 40px;
+  min-width: 40px;
+  padding-inline: 4px;
+}
+
+.np-table-outer-container .np-table-cell--action > div {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-background-neutral-solid) url('/assets/business-cards/a71cc.svg') center / 16px 16px no-repeat;
+}
+
+.np-table-outer-container .np-table-cell--action .tw-chevron {
+  display: none;
+}
+
+.np-table-outer-container .np-progress {
+  height: 8px;
+  border-radius: 999px;
+}
+
+.np-table-outer-container .np-progress::-webkit-progress-bar,
+.np-table-outer-container .np-progress::-webkit-progress-value {
+  border-radius: 999px;
+}
+
+.np-table-outer-container .np-progress::-moz-progress-bar {
+  border-radius: 999px;
+}
+
+@media (min-width: 1001px) {
+  .np-table-outer-container .np-table-row--clickable .np-table-cell::before {
+    display: none;
+  }
+}

@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Bill split">
+<mask id="mask0_0_2170" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="3" y="3" width="18" height="18">
+<path id="Vector" d="M10 5H6.41421L12 10.5858L17.5858 5H14.0001V3H19.99C20.5478 3 21 3.45216 21 4.01V10.0013H19V6.41421L13 12.4142V21H11V12.4142L5 6.41421V10.0013H3V4.01C3 3.45214 3.45225 3 4.01 3H10V5Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FF00FF"/>
+</mask>
+<g mask="url(#mask0_0_2170)">
+<rect id="Color" width="24" height="24" fill="#0E0F0C"/>
+</g>
+</g>
+</svg>

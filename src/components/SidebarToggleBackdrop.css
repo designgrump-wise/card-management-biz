@@ -1,0 +1,64 @@
+/* ===== Sidebar Toggle Backdrop =====
+   Tablet-only scrim behind the off-canvas sidebar. Matches production's
+   `.sidebar-toggle-backdrop`: fixed, z-index 10 (the rail sits at 11), with
+   the close button offset just clear of the 296px rail. */
+
+.sidebar-toggle-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background-color: rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.sidebar-toggle-backdrop.in {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Close button: screen-coloured circle with an accent cross, revealed once
+   the rail has finished sliding in. */
+.sidebar-toggle-backdrop .close {
+  position: absolute;
+  top: 24px;
+  left: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-background-screen);
+  color: var(--color-interactive-primary);
+  cursor: pointer;
+  line-height: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease, visibility 0.15s ease;
+}
+
+/* Neptune's `.np-theme-personal button.close:hover` resets the background to
+   transparent, which drops the white circle and lets the scrim show through.
+   Keep the screen colour and layer the (semi-transparent) neutral over it. */
+.sidebar-toggle-backdrop button.close:hover {
+  background-color: var(--color-background-screen);
+  background-image: linear-gradient(var(--color-background-neutral), var(--color-background-neutral));
+}
+
+.sidebar-toggle-backdrop.in .close {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.15s ease 0.35s, visibility 0.15s ease 0.35s;
+}
+
+/* Never available where the sidebar is a persistent column, or where there
+   is no sidebar at all. */
+@media (min-width: 1160px), (max-width: 839.98px) {
+  .sidebar-toggle-backdrop {
+    display: none;
+  }
+}

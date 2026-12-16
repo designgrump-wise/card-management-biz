@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Lightning bolt">
+<mask id="mask0_0_2262" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="4" y="2" width="16" height="20">
+<path id="Vector" d="M10.1396 2.49036C10.3221 2.18618 10.6508 2 11.0057 2H16.9828C17.7582 2 18.2445 2.83776 17.8597 3.5111L14.7232 9H18.9759C19.8756 9 20.3263 10.0879 19.69 10.7242L8.73264 21.6816C8.00839 22.4058 6.79014 21.7163 7.03862 20.7224L8.71923 14H5.01767C4.23262 14 3.74767 13.1436 4.1516 12.4704L10.1396 2.49036ZM11.5662 4L6.76619 12H9.9872C10.6443 12 11.1264 12.6175 10.967 13.255L9.84578 17.74L16.5858 11H13.0172C12.2417 11 11.7556 10.1622 12.1403 9.4889L15.2768 4H11.5662Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FF00FF"/>
+</mask>
+<g mask="url(#mask0_0_2262)">
+<rect id="Color" width="24" height="24" fill="#0E0F0C"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,490 @@
+/* ===== Send Flow ===== */
+
+.send-flow {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--color-background-screen);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Step track — horizontal carousel holding both steps side by side */
+.send-flow__track {
+  display: flex;
+  width: 200%;
+  flex: 1;
+  min-height: 0;
+  transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.send-flow__track--step-amount {
+  transform: translateX(-50%);
+}
+
+/* Hide the search bar on the recipient panel while it's off-screen / animating out */
+.send-flow__track--step-amount .send-flow__panel:first-child .send-flow__search {
+  visibility: hidden;
+  transition: visibility 0s 0.05s;
+}
+.send-flow__panel:first-child .send-flow__search {
+  visibility: visible;
+  transition: visibility 0s 0.4s;
+}
+
+/* Each panel is viewport-width; two panels make the track 200% */
+.send-flow__panel {
+  min-width: 50%;
+  width: 50%;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: var(--color-background-screen);
+}
+
+/* Hide scrollbar on off-screen panel */
+.send-flow__track--step-amount .send-flow__panel:first-child,
+.send-flow__track:not(.send-flow__track--step-amount) .send-flow__panel:last-child {
+  overflow-y: hidden;
+}
+
+/* Hide all scrollbars during slide animation */
+.send-flow__track--animating .send-flow__panel {
+  overflow-y: hidden;
+}
+
+.send-flow__body {
+  display: flex;
+  flex-direction: column;
+  max-width: 522px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 56px 0 64px;
+  flex: 1;
+  position: relative;
+}
+
+.send-flow__body--wide {
+  max-width: 668px;
+  padding-top: 56px;
+}
+
+/* Step 1: Recipient selection */
+.send-flow__title {
+  text-align: center;
+  margin: 0 0 24px;
+}
+
+.send-flow__add-recipient {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-bottom: 32px;
+  transition: margin-bottom 0.4s ease-out;
+}
+
+.send-flow__add-recipient .wds-Button {
+  padding-left: 30px;
+  padding-right: 30px;
+}
+
+.send-flow__add-recipient .wds-Button--primary {
+  padding-left: 34px;
+  padding-right: 34px;
+}
+
+/* When searching, add spacing below buttons so search doesn't crowd them */
+.send-flow--searching .send-flow__add-recipient {
+  margin-bottom: 40px;
+}
+
+/* Section headings — "Recents" and "All" match, so the two lists read as one.
+   Kept at body-large here rather than the recipients tab's title-group: the flow
+   leads with a display title, so the headings under it carry more weight. */
+.send-flow__section-title {
+  /* The list adds 8px of its own, so the heading needs none. */
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-content-secondary);
+}
+
+/* Recent contacts — the same rows as the list below, just a shorter slice.
+   Searching collapses the block by animating the grid row from 1fr to 0fr, not a
+   max-height: a fixed pixel budget clipped rows whenever the list outgrew it. */
+.send-flow__recent {
+  display: grid;
+  grid-template-rows: 1fr;
+  margin-bottom: 4px;
+  flex-shrink: 0;
+  opacity: 1;
+  /* Reverse (opening): slower ease-in for smooth reappear */
+  transition: opacity 0.3s ease-in 0.1s, grid-template-rows 0.4s ease-out, margin-bottom 0.4s ease-out;
+}
+
+/* The row only collapses if its content can shrink below its own height.
+   Row hover reaches 8px past the row either side (Neptune's `inset: 0 -8px`), so
+   pad the clip box out by the same and pull it back — otherwise the overflow
+   needed for the collapse squares off the highlight's rounded ends. */
+.send-flow__recent-inner {
+  min-height: 0;
+  padding: 0 8px;
+  margin: 0 -8px;
+  overflow: hidden;
+}
+
+.send-flow--searching .send-flow__recent {
+  /* Forward (closing): fast fade then collapse */
+  transition: opacity 0.2s ease-out, grid-template-rows 0.4s ease-out, margin-bottom 0.4s ease-out;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-bottom: 0;
+}
+
+/* The "All" heading goes while searching — results are one flat list. */
+.send-flow__all-title {
+  /* Reverse (opening): slower ease-in for smooth reappear */
+  transition: opacity 0.3s ease-in 0.1s, max-height 0.4s ease-out, margin-bottom 0.4s ease-out;
+  max-height: 50px;
+  overflow: hidden;
+}
+
+.send-flow--searching .send-flow__all-title {
+  /* Forward (closing): fast fade then collapse */
+  transition: opacity 0.2s ease-out, max-height 0.4s ease-out, margin-bottom 0.4s ease-out;
+  opacity: 0;
+  max-height: 0;
+  margin-bottom: 0;
+}
+
+/* Search & filter section */
+.send-flow__search {
+  margin-bottom: 28px;
+}
+
+/* My accounts: no recents and no heading, so the list sits 24px under the chips. */
+.send-flow--my-accounts .send-flow__search {
+  margin-bottom: 24px;
+}
+
+.send-flow--my-accounts .send-flow__list {
+  margin-top: 0;
+}
+
+/* Align search icon to text */
+.send-flow__search .np-input-group .tw-icon {
+  display: flex;
+  align-items: center;
+}
+
+.send-flow__chips {
+  margin-top: 16px;
+}
+
+/* Chips: unselected border uses border-neutral, not interactive-secondary */
+.send-flow__chips .np-chip {
+  border-color: var(--color-border-neutral) !important;
+}
+
+/* Chips: selected state — grey fill, no border */
+.send-flow__chips .np-chip--selected,
+.send-flow__chips .np-chip--selected:hover,
+.send-flow__chips .np-chip--selected:active {
+  background-color: var(--color-background-neutral) !important;
+  color: var(--color-content-primary) !important;
+  border-color: transparent !important;
+}
+
+/* Dark mode: chip text green */
+html.np-theme-personal--dark .send-flow__chips .np-chip {
+  color: var(--color-interactive-primary) !important;
+}
+html.np-theme-personal--dark .send-flow__chips .np-chip--selected,
+html.np-theme-personal--dark .send-flow__chips .np-chip--selected:hover,
+html.np-theme-personal--dark .send-flow__chips .np-chip--selected:active {
+  color: var(--color-interactive-primary) !important;
+}
+
+.send-flow__list {
+  margin-top: 8px;
+  list-style: none;
+  padding: 0;
+}
+
+/* Initials avatars: filled (no outline ring) — matches recipients */
+.send-flow__list .np-circle-border::after {
+  display: none;
+}
+
+/* Initials avatars: neutral background */
+.send-flow__list .np-avatar-view-content.np-circle {
+  background-color: var(--color-background-neutral) !important;
+}
+
+/* Step 2: Amount input */
+
+/* Currency popover (floating below trigger button) */
+.send-flow__currency-popover {
+  position: absolute;
+  width: 384px;
+  max-height: 480px;
+  background: var(--color-background-screen);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.send-flow__currency-popover .currency-dropdown__search {
+  margin: 16px 16px 8px;
+}
+
+.send-flow__currency-popover-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 16px 16px;
+}
+
+.send-flow__currency-section-label {
+  margin: 16px 0 0;
+  color: var(--color-content-secondary);
+}
+
+.send-flow__currency-section-divider {
+  height: 1px;
+  background: var(--color-border-neutral);
+  margin: 8px 0;
+}
+
+.send-flow__currency-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  background: none;
+  cursor: pointer;
+  border-radius: 12px;
+  text-align: left;
+  transition: border-color 0.15s ease;
+}
+.send-flow__currency-option:hover {
+  border-color: var(--color-border-interactive-control);
+}
+
+.send-flow__currency-option > :first-child {
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px var(--color-border-neutral);
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.send-flow__currency-option-code {
+  flex-shrink: 0;
+  color: var(--color-content-primary);
+}
+
+.send-flow__currency-option-name {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-content-secondary);
+}
+
+.send-flow__currency-option-check {
+  flex-shrink: 0;
+  color: var(--color-sentiment-positive);
+}
+
+/* Disable framer-motion digit animations in send flow */
+.send-flow .wds-amount-input-placeholder span {
+  zoom: 1 !important;
+  opacity: 1 !important;
+}
+
+/* Send flow ExpressiveMoneyInput override: label + currency pill on same row, amount below */
+.send-flow .wds-expressive-money-input {
+  position: relative;
+  width: 100%;
+}
+
+.send-flow .wds-expressive-money-input > label {
+  font-weight: 600 !important;
+  font-size: 16px !important;
+  line-height: 40px;
+  color: var(--color-content-primary);
+}
+
+/* Currency selector buttons: outline style (no fill), 14px bold text, 42px height */
+.send-flow .wds-currency-selector,
+.send-flow .wds-currency-selector span {
+  background: transparent !important;
+  border: none;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+}
+
+.send-flow .wds-currency-selector {
+  border: 1px solid var(--color-border-neutral) !important;
+  height: 42px;
+  padding: 8px !important;
+}
+
+.send-flow .wds-currency-selector:hover {
+  background: var(--color-background-neutral) !important;
+}
+
+.send-flow .wds-currency-selector .tw-icon {
+  color: var(--color-content-secondary);
+  width: 16px !important;
+  height: 16px !important;
+}
+
+.send-flow .wds-currency-selector .tw-icon svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+/* Pull the currency selector to top-right, in line with the label */
+.send-flow .wds-expressive-money-input .wds-expressive-money-input-currency-selector {
+  position: absolute;
+  right: 0;
+  top: 0;
+  margin-right: 0;
+  z-index: 1;
+}
+
+/* Space between label/pill row and the amount input */
+.send-flow .wds-expressive-money-input > [role="group"] {
+  margin-top: 16px;
+}
+
+
+/* From row — label left, currency pill right */
+.send-flow__from-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0;
+}
+
+.send-flow__from-label {
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--color-content-primary);
+}
+
+
+/* From amount input: fade + slide simultaneously, no clipping */
+.send-flow__from-amount {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-bottom: 16px;
+  /* Cross → same: fast fade out */
+  transition: grid-template-rows 0.3s ease, opacity 0.15s ease;
+}
+
+.send-flow__from-amount > * {
+  min-height: 0;
+}
+
+.send-flow__from-amount--visible {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  /* Same → cross: slower fade in */
+  transition: grid-template-rows 0.35s ease, opacity 0.5s ease;
+}
+
+/* Rate pill — always takes up space, fades in/out */
+.send-flow__rate-pill {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 16px;
+  transition: opacity 0.3s ease 0.1s;
+}
+
+.send-flow__rate-pill--hidden {
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+
+/* Rate button divider */
+.send-flow__rate-divider {
+  display: inline-block;
+  width: 1px;
+  height: 24px;
+  background: var(--color-border-neutral);
+}
+
+/* Custom rate button */
+.send-flow__rate-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 42px;
+  padding: 8px 16px;
+  border-radius: 1000px;
+  border: none;
+  background: var(--color-background-neutral);
+  color: var(--color-content-primary);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.send-flow__rate-btn:hover {
+  background: var(--color-background-neutral-hover, #e8e8e8);
+}
+
+.send-flow__rate-btn:active {
+  background: var(--color-background-neutral-active, #ddd);
+}
+
+.send-flow__rate-btn > .tw-icon {
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+
+.send-flow__rate-btn > .send-flow__rate-divider {
+  flex-shrink: 0;
+  margin-top: 1px;
+  margin-left: 2px;
+  margin-right: 2px;
+}
+
+/* Rate flipper — same pattern as mobile FlowHeader */
+.send-flow__rate-clip {
+  display: block;
+  height: 42px;
+  overflow: hidden;
+  margin: -10px 0;
+}
+
+.send-flow__rate-flipper {
+  display: flex;
+  flex-direction: column;
+  animation: send-rate-flip 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.send-flow__rate-line {
+  height: 42px;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@keyframes send-rate-flip {
+  0%, 42% { transform: translateY(0); }
+  48%, 90% { transform: translateY(-42px); }
+  96%, 100% { transform: translateY(0); }
+}
+

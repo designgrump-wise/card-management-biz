@@ -1,0 +1,163 @@
+/* ===== Recipients Page ===== */
+
+.recipients-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.recipients-page__header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 0 0 44px;
+}
+
+.recipients-page__header .wds-Button {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
+/* Section headings — "Recents" and "All" match, so the two lists read as one. */
+.recipients-page__section-title {
+  /* The list adds 8px of its own, so the heading needs none. */
+  margin: 0;
+  color: var(--color-content-primary);
+}
+
+/* Recent contacts — the same rows as the list below, just a shorter slice.
+   Searching collapses the block by animating the grid row from 1fr to 0fr, not a
+   max-height: a fixed pixel budget clipped rows whenever the list outgrew it.
+   `flex-shrink: 0` stops the column flex parent squeezing it either. */
+.recipients-page__recent {
+  display: grid;
+  grid-template-rows: 1fr;
+  margin-bottom: 4px;
+  flex-shrink: 0;
+  opacity: 1;
+  /* Reverse (opening): slower ease-in for smooth reappear */
+  transition: opacity 0.3s ease-in 0.1s, grid-template-rows 0.4s ease-out, margin-bottom 0.4s ease-out;
+}
+
+/* The row only collapses if its content can shrink below its own height.
+   Row hover reaches 8px past the row either side (Neptune's `inset: 0 -8px`), so
+   pad the clip box out by the same and pull it back — otherwise the overflow
+   needed for the collapse squares off the highlight's rounded ends. */
+.recipients-page__recent-inner {
+  min-height: 0;
+  padding: 0 8px;
+  margin: 0 -8px;
+  overflow: hidden;
+}
+
+.recipients-page--searching .recipients-page__recent {
+  /* Forward (closing): fast fade then collapse */
+  transition: opacity 0.2s ease-out, grid-template-rows 0.4s ease-out, margin-bottom 0.4s ease-out;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-bottom: 0;
+}
+
+/* The "All" heading goes while searching — results are one flat list. */
+.recipients-page__all-title {
+  /* Reverse (opening): slower ease-in for smooth reappear */
+  transition: opacity 0.3s ease-in 0.1s, max-height 0.4s ease-out, margin-bottom 0.4s ease-out;
+  max-height: 50px;
+  overflow: hidden;
+}
+
+.recipients-page--searching .recipients-page__all-title {
+  /* Forward (closing): fast fade then collapse */
+  transition: opacity 0.2s ease-out, max-height 0.4s ease-out, margin-bottom 0.4s ease-out;
+  opacity: 0;
+  max-height: 0;
+  margin-bottom: 0;
+}
+
+/* Search & filter section */
+.recipients-page__search {
+  margin-bottom: 28px;
+}
+
+/* My accounts: no recents and no heading, so the list sits 24px under the chips. */
+.recipients-page--my-accounts .recipients-page__search {
+  margin-bottom: 24px;
+}
+
+.recipients-page--my-accounts .recipients-page__list {
+  margin-top: 0;
+}
+
+/* Align search icon to text */
+.recipients-page__search .np-input-group .tw-icon {
+  display: flex;
+  align-items: center;
+}
+
+/* Search clear button */
+.recipients-page__search-clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  line-height: 0;
+  cursor: pointer;
+  padding: 0;
+  color: var(--color-content-secondary);
+  transition: color 0.15s ease;
+}
+
+.recipients-page__search-clear:hover {
+  color: var(--color-content-primary);
+}
+
+.recipients-page__chips {
+  margin-top: 16px;
+}
+
+/* Chips: unselected border uses border-neutral, not interactive-secondary */
+.recipients-page__chips .np-chip {
+  border-color: var(--color-border-neutral) !important;
+}
+
+/* Chips: selected state — grey fill, no border */
+.recipients-page__chips .np-chip--selected,
+.recipients-page__chips .np-chip--selected:hover,
+.recipients-page__chips .np-chip--selected:active {
+  background-color: var(--color-background-neutral) !important;
+  color: var(--color-content-primary) !important;
+  border-color: transparent !important;
+}
+
+/* Dark mode: chip text green */
+html.np-theme-personal--dark .recipients-page__chips .np-chip {
+  color: var(--color-interactive-primary) !important;
+}
+html.np-theme-personal--dark .recipients-page__chips .np-chip--selected,
+html.np-theme-personal--dark .recipients-page__chips .np-chip--selected:hover,
+html.np-theme-personal--dark .recipients-page__chips .np-chip--selected:active {
+  color: var(--color-interactive-primary) !important;
+}
+
+/* Recipient list */
+.recipients-page__list {
+  margin-top: 8px;
+  list-style: none;
+  padding: 0;
+}
+
+/* Initials avatars: filled (no outline ring) — matches transactions */
+.recipients-page__list .np-circle-border::after {
+  display: none;
+}
+
+/* Initials avatars: neutral background (DS sets transparent for non-interactive) */
+.recipients-page__list .np-avatar-view-content.np-circle {
+  background-color: var(--color-background-neutral) !important;
+}
+
+/* Empty state avatars: outline style (no fill, keep border ring) */
+.recipient-search-empty .np-avatar-view-content.np-circle {
+  background-color: transparent !important;
+}

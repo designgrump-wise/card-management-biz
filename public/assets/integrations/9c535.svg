@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Icon">
+<mask id="mask0_0_2131" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="4" y="2" width="16" height="20">
+<path id="Vector" d="M6 2C4.89543 2 4 2.89543 4 4V20.9792C4 21.8261 4.97965 22.2969 5.64094 21.7679L7.42578 20.34L8.78656 21.7008C9.15047 22.0647 9.72981 22.0968 10.1317 21.7753L12 20.2806L13.8683 21.7753C14.2702 22.0968 14.8495 22.0647 15.2134 21.7008L16.5742 20.34L18.3591 21.7679C19.0202 22.2968 20 21.8263 20 20.9792V4C20 2.89543 19.1046 2 18 2H6ZM6 4H18V18.9194L17.1317 18.2247C16.7298 17.9032 16.1505 17.9353 15.7866 18.2992L14.4258 19.66L12.6309 18.2241C12.2621 17.929 11.7379 17.929 11.3691 18.2241L9.57422 19.66L8.21344 18.2992C7.84953 17.9353 7.27019 17.9032 6.86832 18.2247L6 18.9194V4ZM16 6H8V8H16V6ZM8 10H16V12H8V10ZM16 14H8V16H16V14Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FF00FF"/>
+</mask>
+<g mask="url(#mask0_0_2131)">
+<rect id="Color" width="24" height="24" fill="#9FE870"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,178 @@
+.credit-page {
+  width: 100%;
+  padding: var(--size-32) var(--size-32) var(--size-48);
+}
+
+.credit-page__header,
+.credit-page__section-header,
+.credit-page__between,
+.credit-page__toolbar,
+.credit-page__title-row,
+.credit-page__balance-actions,
+.credit-page__detail-footer,
+.credit-page__dialog-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--size-12);
+}
+
+.credit-page__header,
+.credit-page__section-header,
+.credit-page__between,
+.credit-page__toolbar {
+  justify-content: space-between;
+}
+
+.credit-page__header {
+  margin-bottom: var(--size-32);
+  align-items: flex-start;
+}
+
+.credit-page :is(h1, h2, h3, p) {
+  margin: 0;
+}
+
+.credit-page__muted,
+.credit-page__footnote {
+  color: var(--color-content-secondary);
+}
+
+.credit-page__subtitle {
+  margin-top: var(--size-8);
+}
+
+.credit-page__overview {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  margin-bottom: var(--size-24);
+}
+
+.credit-page__balance,
+.credit-page__limit {
+  padding: var(--size-32);
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-12);
+}
+
+.credit-page__balance {
+  background: var(--color-background-neutral);
+}
+
+.credit-page .credit-page__balance-amount {
+  font-size: 56px;
+}
+
+.credit-page__balance-actions {
+  margin-top: var(--size-16);
+  flex-wrap: wrap;
+}
+
+.credit-page__limit {
+  justify-content: center;
+  gap: var(--size-16);
+}
+
+.credit-page__details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--size-16);
+  margin-bottom: var(--size-40);
+}
+
+.credit-page__detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-12);
+  padding: var(--size-24);
+}
+
+.credit-page__detail-footer {
+  margin-top: auto;
+  padding-top: var(--size-12);
+  min-height: var(--size-48);
+}
+
+.credit-page__rewards {
+  background: var(--color-background-positive);
+}
+
+.credit-page__section-header {
+  margin-bottom: var(--size-16);
+}
+
+.credit-page__tab-content {
+  padding-top: var(--size-24);
+}
+
+.credit-page__toolbar {
+  margin-bottom: var(--size-16);
+  flex-wrap: wrap;
+}
+
+.credit-page__search {
+  width: calc(var(--size-160) * 2);
+  max-width: 100%;
+}
+
+.credit-page__table {
+  overflow-x: auto;
+}
+
+.credit-page__table table {
+  min-width: calc(var(--size-160) * 4);
+}
+
+.credit-page__footnote {
+  margin-top: var(--size-32);
+}
+
+.credit-page__dialog {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--size-24);
+}
+
+.credit-page__dialog .credit-page__between {
+  gap: var(--size-24);
+}
+
+.credit-page__dialog-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 1160px) {
+  .credit-page__details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .credit-page__detail:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 840px) {
+  .credit-page {
+    padding: var(--size-24) var(--size-16) var(--size-40);
+  }
+
+  .credit-page__overview,
+  .credit-page__details {
+    grid-template-columns: 1fr;
+  }
+
+  .credit-page__balance,
+  .credit-page__limit {
+    padding: var(--size-24);
+  }
+
+  .credit-page__header {
+    gap: var(--size-16);
+  }
+
+  .credit-page__title-row {
+    flex-wrap: wrap;
+  }
+}

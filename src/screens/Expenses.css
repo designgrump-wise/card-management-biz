@@ -1,0 +1,178 @@
+.expenses-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-32);
+  padding-block-end: var(--size-64);
+  min-width: 0;
+  font-family: 'Inter:Regular', sans-serif;
+}
+
+.expenses-page__heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-16);
+}
+
+.expenses-page__heading h1 {
+  margin: 0;
+  font-family: 'Inter:Semi_Bold', sans-serif;
+}
+
+.expenses-page__actions,
+.expenses-page__toolbar,
+.expenses-page__footer {
+  display: flex;
+  align-items: center;
+  gap: var(--size-8);
+}
+
+.expenses-page__toolbar,
+.expenses-page__footer {
+  justify-content: space-between;
+  gap: var(--size-24);
+}
+
+.expenses-page__toolbar {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.expenses-page__toolbar > .expenses-page__actions {
+  flex-shrink: 0;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+}
+
+.expenses-page__search {
+  flex: 0 1 300px;
+  width: 300px;
+  max-width: 300px;
+  min-width: 0;
+}
+
+.expenses-page__toolbar > .expenses-page__actions > button {
+  flex-shrink: 0;
+}
+
+.expenses-page__unmatched {
+  padding-inline: 0;
+}
+
+.expenses-page__table-wrap {
+  min-width: 0;
+}
+
+.expenses-page__table .np-table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.expenses-page__table .np-table-cell {
+  overflow-wrap: break-word;
+}
+
+.expenses-page__table .np-text-body-default-bold,
+.expenses-page__table .np-text-body-large-bold {
+  white-space: normal;
+}
+
+.expenses-page__merchant {
+  display: flex;
+  align-items: center;
+  gap: var(--size-12);
+}
+
+.expenses-page__avatar {
+  position: relative;
+  flex-shrink: 0;
+  width: var(--size-32);
+  height: var(--size-32);
+}
+
+.expenses-page__avatar img {
+  position: absolute;
+  inset: 0;
+}
+
+.expenses-page__secondary {
+  color: var(--color-content-secondary);
+}
+
+.expenses-page__empty {
+  padding: var(--size-32);
+  text-align: center;
+}
+
+.expenses-page__modal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-16);
+}
+
+@media (min-width: 841px) {
+  /* Neptune's spacing after a right-aligned column must not widen the action. */
+  .expenses-page__table .np-table-header.np-table-header--right + .np-table-header--action,
+  .expenses-page__table .np-table-cell.np-table-cell--right + .np-table-cell--action {
+    padding-inline-start: 4px;
+  }
+}
+
+@media (max-width: 840px) {
+  .expenses-page__toolbar,
+  .expenses-page__footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .expenses-page__actions {
+    flex-wrap: wrap;
+  }
+  .expenses-page__table .np-table,
+  .expenses-page__table tbody {
+    display: block;
+  }
+  .expenses-page__table thead,
+  .expenses-page__table .np-table-row--cosmetic,
+  .expenses-page__table .np-table-row--separator {
+    display: none;
+  }
+  .expenses-page__table tbody {
+    display: grid;
+    gap: var(--size-16);
+  }
+  .expenses-page__table tbody .np-table-row:not(.np-table-row--cosmetic):not(.np-table-row--separator) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--size-8);
+    padding: var(--size-16);
+    border: 1px solid var(--color-border-neutral);
+    border-radius: var(--radius-medium);
+  }
+  .expenses-page__table .np-table-cell {
+    height: auto;
+    padding: 0;
+    border: 0;
+  }
+  .expenses-page__table .np-table-cell--action {
+    grid-column: 2;
+    justify-self: end;
+    padding: 0;
+  }
+  .expenses-page__cell--merchant {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .expenses-page__cell--date {
+    grid-row: 2;
+  }
+  .expenses-page__cell--status {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: right;
+  }
+  .expenses-page__cell--account {
+    grid-column: 1 / -1;
+  }
+  .expenses-page__cell--amount {
+    grid-column: 2;
+  }
+}

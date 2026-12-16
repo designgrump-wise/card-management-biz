@@ -1,0 +1,31 @@
+.np-progress.card-limit-progress.card-limit-progress--warning {
+  background-color: var(--color-sentiment-warning-secondary);
+}
+
+.np-progress.card-limit-progress.card-limit-progress--warning::-webkit-progress-bar {
+  background-color: var(--color-sentiment-warning-secondary);
+}
+
+.np-progress.card-limit-progress.card-limit-progress--warning::-webkit-progress-value {
+  background-color: var(--color-sentiment-warning-primary);
+}
+
+.np-progress.card-limit-progress.card-limit-progress--warning::-moz-progress-bar {
+  background-color: var(--color-sentiment-warning-primary);
+}
+
+.np-progress.card-limit-progress.card-limit-progress--alert {
+  background-color: var(--color-sentiment-negative-secondary);
+}
+
+.np-progress.card-limit-progress.card-limit-progress--alert::-webkit-progress-bar {
+  background-color: var(--color-sentiment-negative-secondary);
+}
+
+.np-progress.card-limit-progress.card-limit-progress--alert::-webkit-progress-value {
+  background-color: var(--color-sentiment-negative-primary);
+}
+
+.np-progress.card-limit-progress.card-limit-progress--alert::-moz-progress-bar {
+  background-color: var(--color-sentiment-negative-primary);
+}

@@ -1,0 +1,27 @@
+.progress-tracker {
+  width: var(--progress-tracker-diameter);
+  height: var(--progress-tracker-diameter);
+}
+
+.progress-tracker__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.progress-tracker__circle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.progress-tracker__label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: var(--color-content-primary);
+}

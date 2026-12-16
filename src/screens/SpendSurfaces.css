@@ -1,0 +1,105 @@
+.spend-surface {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--size-32) var(--size-24) var(--size-64);
+}
+
+.spend-surface__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--size-24);
+  margin-bottom: var(--size-40);
+}
+
+.spend-surface__title,
+.spend-surface__amount,
+.spend-surface__summary-title {
+  margin: 0;
+}
+
+.spend-surface__subtitle {
+  max-width: 600px;
+  margin: var(--size-8) 0 0;
+  color: var(--color-content-secondary);
+}
+
+.spend-surface__summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--size-32);
+  padding: var(--size-32);
+  margin-bottom: var(--size-40);
+  border-radius: var(--radius-large);
+  background: var(--color-background-neutral);
+}
+
+.spend-surface__summary--policies {
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.spend-surface__eyebrow,
+.spend-surface__caption {
+  color: var(--color-content-secondary);
+}
+
+.spend-surface__amount {
+  margin-top: var(--size-8);
+}
+
+.spend-surface__caption {
+  margin: var(--size-4) 0 0;
+}
+
+.spend-surface__remaining {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--size-4);
+}
+
+.spend-surface__section-title {
+  margin: 0 0 var(--size-16);
+}
+
+.spend-surface__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.spend-surface__list > li {
+  border-bottom: 1px solid var(--color-border-neutral);
+}
+
+.spend-surface__budget-row {
+  padding-bottom: var(--size-12);
+}
+
+.spend-surface__budget-progress {
+  padding: 0 var(--size-48) 0 var(--size-64);
+}
+
+.spend-surface__budget-progress .np-progress-bar__title,
+.spend-surface__budget-progress .np-progress-bar > p {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .spend-surface {
+    padding: var(--size-24) var(--size-16) var(--size-48);
+  }
+
+  .spend-surface__header,
+  .spend-surface__summary {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .spend-surface__remaining {
+    align-items: flex-start;
+  }
+}

@@ -1,0 +1,138 @@
+.business-nav {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100%;
+  color: var(--color-content-secondary);
+}
+
+.business-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.business-nav li {
+  width: 100%;
+}
+
+.business-nav__link,
+.business-nav__heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 999px;
+  color: inherit;
+  text-align: left;
+  text-decoration: none !important;
+}
+
+.business-nav__link {
+  min-height: 40px;
+}
+
+.business-nav .business-nav__link {
+  font-style: normal;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 22px;
+  letter-spacing: -0.084px;
+}
+
+.business-nav__link:hover,
+.business-nav__heading:hover {
+  background: var(--color-background-neutral);
+  color: var(--color-content-link);
+}
+
+.business-nav__link--active {
+  background: var(--color-background-neutral);
+  color: var(--color-content-link);
+}
+
+.business-nav__link:focus-visible,
+.business-nav__heading:focus-visible {
+  outline: 2px solid var(--color-content-link);
+  outline-offset: 2px;
+}
+
+.business-nav__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+}
+
+.business-nav__icon img,
+.business-nav__chevron img {
+  display: block;
+  max-width: none;
+}
+
+.business-nav__section {
+  margin-top: var(--size-24);
+}
+
+.business-nav__heading {
+  justify-content: space-between;
+  min-height: 32px;
+  padding-block: 4px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: var(--font-size-12);
+  text-transform: uppercase;
+}
+
+.business-nav__chevron {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  transition: transform 0.2s ease;
+}
+
+.business-nav__chevron--collapsed {
+  transform: rotate(-90deg);
+}
+
+.business-nav .business-nav__footer {
+  margin-top: auto;
+  padding-top: var(--size-24);
+}
+
+.business-nav__footer .business-nav__link {
+  min-height: 48px;
+  padding-block: 12px;
+}
+
+.nav-sidebar__body--business {
+  align-items: stretch;
+  padding-inline: 28px;
+}
+
+.nav-sidebar-brand__business-logo {
+  display: flex;
+  align-items: center;
+  width: 96px;
+  height: 24px;
+}
+
+.nav-sidebar-brand__business-logo img {
+  display: block;
+  max-width: none;
+  transform: translateY(0.26px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .business-nav__chevron {
+    transition: none;
+  }
+}

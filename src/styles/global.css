@@ -1,0 +1,458 @@
+/* Neptune ships base and component styles together. */
+@import '@transferwise/components/build/main.css';
+
+/* 3. Illustration styles */
+@import '@wise/art/dist/Illustration.css';
+
+/* 4. Base design tokens */
+@import '@transferwise/neptune-tokens/tokens.css';
+
+/* 5. Theme tokens */
+@import '@transferwise/neptune-tokens/themes/personal/tokens.css';
+@import '@transferwise/neptune-tokens/themes/personal--dark/tokens.css';
+@import '@transferwise/neptune-tokens/themes/dark/tokens.css';
+@import '@transferwise/neptune-tokens/themes/business/tokens.css';
+@import '@transferwise/neptune-tokens/themes/business--dark/tokens.css';
+
+@import '@transferwise/neptune-tokens/themes/personal--forest-green/tokens.css';
+
+/* ===== Body Background (dark mode support) ===== */
+
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  background: var(--color-background-screen);
+}
+
+/* ===== Custom Typography Tokens ===== */
+
+.np-text-caption {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  font-family: var(--font-family-regular);
+}
+
+.np-text-caption-bold {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  font-family: var(--font-family-regular);
+}
+
+.np-text-link-caption {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  font-family: var(--font-family-regular);
+  color: var(--color-interactive-primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.np-text-link-caption:hover {
+  color: var(--color-interactive-primary-hover);
+}
+
+/* ===== Touch: suppress hover states on touch devices (prevents double-tap) ===== */
+@media (hover: none) {
+  .wds-list-item-interactive:not(.wds-list-item-spotlight):not(.disabled):not(:disabled):hover:before {
+    display: none !important;
+  }
+}
+
+/* ===== Flow Layout =====
+   Send / Add / Convert / Request render outside the app shell. */
+
+.page-layout {
+  max-width: 1440px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: var(--color-background-screen);
+}
+
+/* ===== App Shell — mirrors production's composable-layout grid =====
+   The shell owns the viewport and the grid inside it is the scroll container,
+   which is what lets the sidebar sit sticky beside scrolling content. Anything
+   reading or setting scroll position must use src/utils/appScroll.ts, since
+   the document itself no longer scrolls here.
+
+   Breakpoints are Wise's (840 / 1160), not Bootstrap's. */
+
+.composable-layout-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--color-background-screen);
+}
+
+.composable-layout {
+  display: grid;
+  position: relative;
+  height: inherit;
+  overflow: auto;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    'topbar'
+    'main';
+}
+
+@media (min-width: 1160px) {
+  .composable-layout {
+    grid-template-columns: 296px 1fr;
+    grid-template-areas:
+      'sidebar topbar'
+      'sidebar main';
+  }
+}
+
+.composable-layout__topbar-wrapper {
+  grid-area: topbar;
+  background-color: var(--color-background-screen);
+}
+
+/* ===== Sidebar rail ===== */
+
+.composable-layout .sidebar-container {
+  grid-area: sidebar;
+  width: 296px;
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100%;
+  overflow-y: auto;
+}
+
+/* Tablet: the rail leaves the grid and becomes an off-canvas panel,
+   revealed by the top bar hamburger. `fixed`, not `absolute` — the scroll
+   container is `.composable-layout`, so an absolute rail anchors to the top of
+   the scrolled content and rides up out of view. */
+@media (max-width: 1159.98px) {
+  .composable-layout .sidebar-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 11;
+    height: 100%;
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition: transform 0.35s ease-out, visibility 0.35s;
+  }
+
+  .composable-layout .sidebar-container.open {
+    visibility: visible;
+    transform: translateX(0);
+  }
+}
+
+/* Crossing the 1160px boundary by resizing changes `transform` too, which
+   would animate the rail out. Suppress the transition while resizing so it
+   simply disappears; toggling by hamburger still animates. */
+body.app-resizing .composable-layout .sidebar-container,
+body.app-resizing .sidebar-toggle-backdrop,
+body.app-resizing .sidebar-toggle-backdrop .close {
+  transition: none;
+}
+
+/* Mobile: no rail at all — navigation is the bottom tab bar. */
+@media (max-width: 839.98px) {
+  .composable-layout .sidebar-container {
+    display: none;
+  }
+}
+
+/* ===== Main content column ===== */
+
+/* `position: relative` + `z-index: 0` makes this its own stacking context, so
+   page-level z-indexes inside (action buttons at 100, back-to-top at 40, table
+   tooltips at 200) are contained here and can never paint over the sidebar
+   scrim at 10 or the rail at 11. Body-portalled Neptune popovers are outside
+   this column and so are unaffected. */
+.composable-layout .column-layout-main {
+  grid-area: main;
+  width: 100%;
+  min-width: 0;
+  padding: 0 16px;
+  position: relative;
+  z-index: 0;
+}
+
+@media (min-width: 840px) {
+  .composable-layout .column-layout-main {
+    max-width: 936px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+}
+
+@media (min-width: 1160px) {
+  .composable-layout .column-layout-main {
+    max-width: 976px;
+    margin: 0 auto;
+    padding: 0 44px;
+  }
+}
+
+.composable-layout .column-layout-main--fluid {
+  max-width: none;
+}
+
+.container-content {
+  position: relative;
+  padding-bottom: 64px;
+}
+
+/* ===== Custom Solid Colors =====
+   Neutral background as solid hex (--color-background-neutral is semi-transparent).
+   Computed: rgba(22,51,0,0.08) on #FFFFFF screen = #EDF0EA (light)
+   Computed: rgba(255,255,255,0.10) on #121511 screen = #2A2C29 (dark)
+*/
+:root {
+  --color-background-neutral-solid: #EDF0EA;
+  --color-background-neutral-solid-secondary: #E2E2E1;
+  --color-mca-background: #F3F4F3;
+  --color-forest-green: #163300;
+  --color-sage-green: #CBD9C3;
+}
+
+html.np-theme-personal--dark,
+html.np-theme-dark {
+  --color-background-neutral-solid: #2A2C29;
+  --color-background-neutral-solid-secondary: #424441;
+  --color-mca-background: #2A2C29;
+  --color-forest-green: #163300;
+  --color-sage-green: #CBD9C3;
+}
+
+/* Avatar action badges (Wise flag, plus) keep their bright green circle in dark
+   mode, since --color-interactive-accent is #9FE870 in both themes. The icon
+   inside doesn't: it inherits --color-content-primary, which flips to near-white,
+   or --color-interactive-primary inside an interactive avatar, which flips to the
+   same green. Either way the glyph vanishes, so pin it to forest green.
+   Flag and image badges hold no .tw-icon, so they're unaffected. */
+html.np-theme-personal--dark .tw-badge__content .tw-icon {
+  color: var(--color-forest-green);
+}
+
+/* ===== Home Page Sections ===== */
+
+.home {
+  display: flex;
+  flex-direction: column;
+}
+
+.section {
+  padding: 28px 0 12px;
+}
+
+.section:first-child {
+  padding: 24px 0 0;
+}
+
+.section:nth-child(2) {
+  padding-top: 20px;
+  padding-bottom: 0;
+}
+
+.section:nth-child(3) {
+  padding: 20px 0 12px;
+}
+
+/* ===== Z-index fixes: portaled elements above Drawer dimmer ===== */
+/* Neptune SelectInput popover and Snackbar portal to <body> at z-index 1060,
+   same level as the Drawer's Dimmer (1050). Bump both above everything. */
+.np-popover-v2-container {
+  z-index: 99998 !important;
+}
+.snackbar {
+  z-index: 99999 !important;
+}
+
+/* ===== Pop-out animation ===== */
+
+@keyframes popout-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.action-button-row__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 1000;
+  animation: popout-enter 0.15s ease-out;
+}
+
+.action-button-row__panel .np-panel__content {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: none;
+  border-radius: 10px;
+}
+
+.action-button-row__dropdown {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  width: 220px;
+  animation: popout-enter 0.15s ease-out;
+}
+
+.action-button-row__dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: var(--size-12);
+  padding: 12px 8px;
+  color: var(--color-content-primary);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  border-radius: 10px;
+}
+
+/* The icon span wraps an inline svg, so its line box adds descender space
+   below the glyph — centring the span then leaves the icon sitting high.
+   Flexing the span drops the line box so the glyph itself centres. */
+.action-button-row__dropdown-item .tw-icon {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--color-content-primary);
+}
+
+.action-button-row__dropdown-item:hover {
+  background: var(--color-background-neutral);
+  text-decoration: none;
+  color: var(--color-content-primary);
+}
+
+
+/* ===== Section Dismiss Animation ===== */
+
+.section--dismissible {
+  transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.35s, margin 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.35s, padding 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.35s;
+  overflow: hidden;
+  max-height: 600px;
+}
+
+.section--dismissing {
+  opacity: 0;
+  max-height: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* ===== Section Headers ===== */
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+/* Align "See all" button text with content edge, hover overhangs */
+.section-header > .wds-Button:last-child {
+  margin-right: -12px;
+}
+
+/* ===== Shared: Section Card Containers ===== */
+
+.section-card {
+  border: 1px solid var(--color-border-neutral);
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.section-card + .section-card {
+  margin-top: 8px;
+}
+
+.section-card .np-circle-border::after {
+  display: none;
+}
+
+.currency-page__sidebar .np-circle-border::after,
+.currency-page__mobile .np-circle-border::after,
+.current-account__desktop-sidebar .np-circle-border::after,
+.current-account__mobile .np-circle-border::after {
+  display: none;
+}
+
+.savings-goal-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: transparent !important;
+  border: 4px solid var(--color-border-neutral);
+  box-sizing: border-box;
+  opacity: 0.5;
+}
+
+.section-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.section-card__title {
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: var(--color-content-primary);
+}
+
+/* Empty state */
+.section-card__empty {
+  text-align: center;
+  padding: 48px 24px 48px;
+}
+
+/* Transaction list spacing inside cards */
+.section-card .np-section {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.section-card .np-section + .np-section {
+  margin-top: 16px !important;
+}
+
+.section-card .np-text-title-group {
+  padding-top: 4px;
+  padding-bottom: 0;
+}
+
+.section-card .transactions-list {
+  padding-top: 8px;
+}
+
+/* ===== Responsive: Mobile (≤839px) =====
+   Clear the fixed bottom tab bar. Component-owned responsive rules live in
+   the component's own CSS file — a media query adds no specificity, so a base
+   rule in a file that loads later (every component CSS loads after this one)
+   would silently win. */
+
+@media (max-width: 839.98px) {
+  /* MCA cards stay 346px at all viewports — carousel handles overflow */
+  .container-content {
+    padding-bottom: calc(66px + 24px + env(safe-area-inset-bottom, 0px));
+  }
+}

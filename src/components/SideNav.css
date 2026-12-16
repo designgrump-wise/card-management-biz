@@ -1,0 +1,310 @@
+/* ===== Sidebar Navigation =====
+   296px rail with a keyline, matching production. Stickiness and off-canvas
+   behaviour belong to `.sidebar-container` in global.css — this element just
+   fills it. */
+
+.nav-sidebar {
+  width: 296px;
+  height: 100%;
+  border-right: 1px solid var(--color-border-neutral);
+  background: var(--color-background-screen);
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-sidebar__top {
+  flex-shrink: 0;
+}
+
+/* Brand block matches the top bar's height exactly, so the logo and the
+   account switcher share a baseline. */
+.nav-sidebar-brand {
+  display: flex;
+  align-items: center;
+  padding-left: var(--size-40);
+  height: 96px;
+}
+
+@media (min-width: 840px) {
+  .nav-sidebar-brand {
+    height: 128px;
+  }
+}
+
+.nav-sidebar-brand a {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* `Logo` takes no size prop, and its SVGs carry fixed width/height with no
+   viewBox — so a CSS width crops the artwork rather than scaling it. Scale
+   the whole wordmark instead, anchored to the gutter. 111 × 18 → 97 × 16. */
+.nav-sidebar-brand .np-logo {
+  display: flex;
+}
+
+.nav-sidebar-brand .np-logo-svg {
+  transform: scale(0.875);
+  transform-origin: left center;
+}
+
+.nav-sidebar__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 0 var(--size-24) var(--size-24);
+  scrollbar-width: thin;
+}
+
+/* ===== Nav Menu ===== */
+
+.nav-menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.nav-menu > li,
+.nav-menu > * {
+  list-style: none;
+}
+
+/* ===== Menu Items ===== */
+
+/* No fixed width — items fill the body's content box, as production's do. */
+.menu-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  list-style: none;
+  width: 100%;
+}
+
+.menu-item--section-start {
+  margin-top: var(--size-24);
+}
+
+.generic-menu-item {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: var(--color-content-secondary);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: -0.084px;
+  transition: color 0.15s ease;
+}
+
+.generic-menu-item:hover {
+  color: var(--color-content-link);
+  text-decoration: none !important;
+  font-weight: 600;
+}
+
+.generic-menu-item.active {
+  background: var(--color-background-neutral);
+  color: var(--color-content-link);
+  font-weight: 600;
+}
+
+.generic-menu-item.child-active {
+  color: var(--color-content-link);
+  font-weight: 600;
+}
+
+.menu-item__label {
+  flex: 1 0 0;
+  display: flex;
+  align-items: center;
+  height: 24px;
+  min-width: 0;
+  line-height: 0;
+}
+
+.menu-item__label > span {
+  line-height: 1.55;
+}
+
+.menu-submenu__expandable-container .menu-item__label {
+  min-height: 16px;
+  height: auto;
+}
+
+.main-menu-item {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 12px 16px;
+  gap: 16px;
+  border-radius: 24px;
+}
+
+/* ===== Icon Containers ===== */
+
+.icon-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  color: var(--color-interactive-secondary);
+  line-height: 0;
+}
+
+.icon-container > *,
+.icon-container svg {
+  display: block;
+}
+
+.generic-menu-item.active .icon-container,
+.generic-menu-item.child-active .icon-container,
+.generic-menu-item:hover .icon-container {
+  color: var(--color-content-link);
+}
+
+.icon-container-small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--color-interactive-secondary);
+  line-height: 0;
+}
+
+.icon-container-small > *,
+.icon-container-small svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.generic-menu-item.active .icon-container-small,
+.generic-menu-item:hover .icon-container-small {
+  color: var(--color-content-link);
+}
+
+/* ===== Chevron Toggle ===== */
+
+.generic-menu-item__chevron-button-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  right: 8px;
+  top: 0;
+  height: 48px;
+}
+
+.generic-menu-item__chevron-button-container .np-icon-button {
+  transform: translateX(-6px);
+}
+
+/* IconButton component handles tertiary styling natively */
+
+.chevron-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease;
+  line-height: 0;
+  color: var(--color-interactive-secondary);
+}
+
+.chevron-icon--expanded {
+  transform: rotate(180deg);
+}
+
+/* ===== Submenu ===== */
+
+.menu-submenu {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  transition: max-height 0.35s ease-out, opacity 0.25s ease-out;
+}
+
+.menu-submenu--open {
+  max-height: 500px;
+  opacity: 1;
+}
+
+.menu-submenu__expandable-container .generic-menu-item {
+  opacity: 0;
+  transition: opacity 0.25s ease 0.1s;
+}
+
+.menu-submenu--open .generic-menu-item {
+  opacity: 1;
+}
+
+
+
+.menu-submenu__expandable-container {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+}
+
+.menu-submenu__expandable-container > li {
+  width: 100%;
+}
+
+.menu-submenu__expandable-container .generic-menu-item {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px 12px 24px;
+  gap: 16px;
+  border-radius: 24px;
+  font-size: 14px;
+  line-height: 1.55;
+  letter-spacing: -0.084px;
+}
+
+.menu-submenu__expandable-container .generic-menu-item.active {
+  background: var(--color-background-neutral);
+}
+
+/* ===== Button Icon Alignment ===== */
+
+.wds-Button-icon {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+
+/* Responsive show/hide rules for the hamburger, backdrop and tab bar live in
+   TopBar.css, SidebarToggleBackdrop.css and MobileNav.css — each next to the
+   base rule it has to beat, since a media query adds no specificity. */
+
+/* ===== Sidebar: remove text underline on all links ===== */
+
+.generic-menu-item,
+.generic-menu-item:hover,
+.generic-menu-item:focus,
+.generic-menu-item:active,
+.generic-menu-item.active {
+  text-decoration: none !important;
+}

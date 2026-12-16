@@ -1,0 +1,5 @@
+@import './global.css';
+@import './tables.css';
+
+/* Neptune's distributed circle styles still reference this legacy alias. */
+@custom-media --screen-md-min (width >= 840px);

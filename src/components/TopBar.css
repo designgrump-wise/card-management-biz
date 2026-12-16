@@ -1,0 +1,105 @@
+/* ===== Top Bar =====
+   Sits in the shell's `topbar` grid area, as a sibling of the main column —
+   so its gutters are its own (16 / 32 / 40px, production's container scale)
+   and independent of the content column's 24 / 44px. */
+
+.composable-layout__topbar-wrapper {
+  padding-inline: var(--size-16);
+}
+
+@media (min-width: 840px) {
+  .composable-layout__topbar-wrapper {
+    padding-inline: var(--size-32);
+  }
+}
+
+@media (min-width: 1160px) {
+  .composable-layout__topbar-wrapper {
+    padding-inline: var(--size-40);
+  }
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 96px;
+  flex-shrink: 0;
+}
+
+@media (min-width: 840px) {
+  .top-bar {
+    height: 128px;
+  }
+}
+
+.top-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* ===== Responsive: Hamburger Button (hidden by default) ===== */
+
+.top-bar__hamburger {
+  display: none;
+}
+
+/* ===== TopBar — Back Button ===== */
+
+/* Hidden by default */
+.top-bar__back {
+  margin-right: auto;
+  display: none;
+}
+
+/* 16px gap between hamburger and back button — only when hamburger is visible (tablet) */
+@media (min-width: 840px) and (max-width: 1159.98px) {
+  .top-bar__hamburger + .top-bar__back {
+    margin-left: var(--size-16);
+  }
+}
+
+/* TopBar icons: content primary color */
+.top-bar__hamburger .tw-icon,
+.top-bar__back .tw-icon {
+  color: var(--color-content-primary) !important;
+}
+
+/* Ensure icons are centered in all avatar/button containers */
+.np-circle .tw-icon,
+.np-icon-button .tw-icon,
+.np-circular-btn .tw-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* On desktop, show back button only for Account page */
+.topbar-wrapper--show-back .top-bar__back {
+  display: flex;
+}
+
+/* On mobile, show back button only for Account, Transactions, Insights */
+@media (max-width: 839.98px) {
+  .topbar-wrapper--show-back .top-bar__back,
+  .topbar-wrapper--mobile-back .top-bar__back {
+    display: flex;
+  }
+}
+
+/* ===== Responsive: Tablet (840–1159px) =====
+   The only band with a hamburger: no persistent rail, and no tab bar either.
+   These rules must live here, after the base `.top-bar` /
+   `.top-bar__hamburger` declarations above — a media query adds no
+   specificity, so the same rules in global.css never won. */
+
+@media (min-width: 840px) and (max-width: 1159.98px) {
+  .top-bar {
+    justify-content: space-between;
+  }
+
+  .top-bar__hamburger {
+    display: flex;
+  }
+}

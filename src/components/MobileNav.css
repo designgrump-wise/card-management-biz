@@ -1,0 +1,118 @@
+/* ===== Mobile Tab Bar =====
+   Mirrors production's mobileNav under the personal theme: no keyline, fixed
+   to the bottom and lifted clear of the home indicator by a transform (rather
+   than padding) so the content box is preserved. 66px tall, of which the
+   bottom 4px is padding under the items.
+   Hidden by default — only the ≤839px band shows it. */
+
+.mobile-nav {
+  display: none;
+}
+
+.mobile-nav__items {
+  display: flex;
+  justify-content: center;
+  flex: 0 1 414px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  z-index: 1;
+}
+
+.mobile-nav-item {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 0 1 82px;
+  list-style: none;
+  background: var(--color-background-screen);
+}
+
+.mobile-nav-item__link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  flex: 0 0 100%;
+  gap: var(--size-8);
+  margin-top: var(--size-12);
+  text-decoration: none;
+  color: var(--color-content-tertiary);
+}
+
+.mobile-nav-item__link:hover {
+  text-decoration: none;
+  color: var(--color-interactive-primary);
+}
+
+.mobile-nav-item__link--active {
+  color: var(--color-interactive-primary);
+}
+
+.mobile-nav-item__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  line-height: 0;
+}
+
+.mobile-nav-item__label {
+  flex: 0 0 auto;
+  display: inline-block;
+  width: 100%;
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0.24px;
+  text-align: center;
+  color: var(--color-content-secondary);
+}
+
+.mobile-nav-item__link--active .mobile-nav-item__label,
+.mobile-nav-item__link:hover .mobile-nav-item__label {
+  font-weight: var(--font-weight-semi-bold);
+  color: var(--color-interactive-primary);
+}
+
+/* ===== Responsive: Mobile (≤839px) — the only band where the tab bar shows =====
+   Must live after the base `display: none` above: a media query adds no
+   specificity, so this rule in global.css was always losing to that base rule. */
+
+@media (max-width: 839.98px) {
+  .mobile-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 66px;
+    padding-bottom: 4px;
+    z-index: 8;
+    display: flex;
+    justify-content: center;
+    background: var(--color-background-screen);
+  }
+
+  /* Lift clear of the home indicator without changing the bar's height. */
+  @supports (transform: translate3d(0, calc(env(safe-area-inset-bottom) * -1), 0)) {
+    .mobile-nav {
+      transform: translate3d(0, calc(env(safe-area-inset-bottom) * -1), 0);
+    }
+  }
+
+  /* Masks the strip below the bar once it has been lifted, so content
+     scrolling underneath never shows through the safe-area gap. */
+  .mobile-nav:after {
+    content: '';
+    display: block;
+    position: absolute;
+    top: calc(100% - 1px);
+    left: 0;
+    right: 0;
+    height: 150px;
+    z-index: 0;
+    background: var(--color-background-screen);
+  }
+}

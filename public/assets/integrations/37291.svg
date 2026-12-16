@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Chevron down">
+<mask id="mask0_0_1772" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="2" y="4" width="12" height="8">
+<path id="Vector" d="M8 9.72387L12.8619 4.86193L13.8047 5.80474L8.47613 11.1333C8.21313 11.3963 7.7868 11.3963 7.52387 11.1333L2.19525 5.80474L3.13806 4.86193L8 9.72387Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FF00FF"/>
+</mask>
+<g mask="url(#mask0_0_1772)">
+<rect id="Color" width="16" height="16" fill="#6A6C6A"/>
+</g>
+</g>
+</svg>

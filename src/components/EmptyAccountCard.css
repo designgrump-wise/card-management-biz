@@ -1,0 +1,31 @@
+/* ===== Empty Account Card ===== */
+
+.empty-account-card {
+  align-self: stretch;
+}
+
+.mca--empty .mca-front {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.empty-account-card__content {
+  padding: var(--size-8);
+}
+
+.empty-account-card .empty-account-card__content .wds-list-item-gridWrapper.wds-list-item-hasMedia-hasControl {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto;
+  grid-template-areas: 'media body control';
+  align-items: center;
+}
+
+.empty-account-card__avatar {
+  background: var(--color-forest-green);
+  color: var(--color-white);
+}
+
+.empty-account-card__plus {
+  color: var(--color-bright-green);
+}

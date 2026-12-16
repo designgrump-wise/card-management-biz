@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Link">
+<mask id="mask0_0_1991" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="1" y="3" width="14" height="10">
+<path id="Vector" d="M6 4.66667C4.15905 4.66667 2.66667 6.15905 2.66667 8C2.66667 9.84093 4.15905 11.3333 6 11.3333H6.66667V12.6667H6C3.42267 12.6667 1.33333 10.5773 1.33333 8C1.33333 5.42267 3.42267 3.33333 6 3.33333H6.66667V4.66667H6ZM10 4.66667C11.8409 4.66667 13.3333 6.15905 13.3333 8C13.3333 9.84093 11.8409 11.3333 10 11.3333H9.33333V12.6667H10C12.5773 12.6667 14.6667 10.5773 14.6667 8C14.6667 5.42267 12.5773 3.33333 10 3.33333H9.33333V4.66667H10ZM5.33333 8.66667H10.6667V7.33333H5.33333V8.66667Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FF00FF"/>
+</mask>
+<g mask="url(#mask0_0_1991)">
+<rect id="Color" width="16" height="16" fill="#0E0F0C"/>
+</g>
+</g>
+</svg>

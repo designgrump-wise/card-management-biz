@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16.875" height="16.875" viewBox="0 0 16.875 16.875" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Switch">
+<mask id="mask0_0_1971" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="2" y="1" width="13" height="15">
+<path id="Vector" d="M12.365 5.625L10.7528 7.2372L11.7472 8.23155L14.5547 5.42403C14.8321 5.1467 14.8321 4.69705 14.5547 4.41972L11.7472 1.61219L10.7528 2.60656L12.365 4.21875H2.10938V5.625H12.365ZM6.12219 9.6378L4.50999 11.25H14.7656V12.6562H4.50999L6.12219 14.2684L5.12781 15.2628L2.32028 12.4553C2.04295 12.1779 2.04295 11.7283 2.32028 11.451L5.12781 8.64345L6.12219 9.6378Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FF00FF"/>
+</mask>
+<g mask="url(#mask0_0_1971)">
+<rect id="Color" width="16.875" height="16.875" fill="#0E0F0C"/>
+</g>
+</g>
+</svg>

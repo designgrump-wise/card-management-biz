@@ -1,0 +1,351 @@
+/* ===== Cards Page ===== */
+
+.cards-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+
+.cards-page__header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 0 0 24px;
+}
+
+.cards-page__tabs {
+  min-width: 0;
+}
+
+.cards-page__tabs > .tabs__tab-list {
+  margin-block-end: var(--size-32);
+}
+
+.cards-page__tabs .tabs__panel--selected {
+  padding: var(--size-24) 0 0;
+}
+
+.cards-page__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--size-16);
+  padding: var(--size-64) var(--size-24);
+  text-align: center;
+}
+
+.cards-page__empty > .tw-icon,
+.cards-page__empty p {
+  color: var(--color-content-secondary);
+}
+
+.cards-page__empty h2,
+.cards-page__empty p {
+  margin: 0;
+}
+
+/* Cards list — spacing between section header and list */
+.cards-list {
+  margin-top: 16px !important;
+}
+
+/* Card rows (Physical/Digital) — separated from action rows above */
+.cards-list--cards {
+  margin-top: 32px !important;
+}
+
+/* Card thumbnail media — matches Figma "Card M" component (64×42) */
+.card-thumbnail {
+  position: relative;
+  width: 48px;
+  height: 32px;
+  border-radius: 5px;
+  overflow: hidden;
+  flex-shrink: 0;
+  align-self: center;
+  box-shadow:
+    inset 0 0 0.4px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -0.6px 0.6px 0 rgba(255, 255, 255, 0.3);
+}
+
+.card-thumbnail__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.card-thumbnail--physical {
+  background: #9ae86a;
+}
+
+.card-thumbnail--digital {
+  background: linear-gradient(135deg, rgba(54, 183, 217, 1) 0%, rgba(96, 213, 181, 1) 50%, rgba(144, 217, 110, 1) 100%);
+}
+
+.card-thumbnail--biz-physical {
+  background: var(--color-forest-green);
+}
+
+.card-thumbnail--biz-aqua {
+  background: linear-gradient(135deg, #54e1ef 0%, #7ecfb8 50%, #a8c070 100%);
+}
+
+.card-thumbnail--biz-green {
+  background: linear-gradient(135deg, #3d8a2e 0%, #5aaf3a 40%, #7bc45a 100%);
+}
+
+.card-thumbnail--biz-orange {
+  background: linear-gradient(135deg, #e8856e 0%, #d95a4e 40%, #c4405a 100%);
+}
+
+.card-thumbnail--biz-purple {
+  background: linear-gradient(135deg, #c4b8e8 0%, #aea1dd 40%, #9889cc 100%);
+}
+
+/* Fast flag — positioned top-right per Figma (inset 12.7% 8.33% 49.21% 66.67%) */
+.card-thumbnail__flag {
+  position: absolute;
+  top: 12.7%;
+  left: 66.67%;
+  display: block;
+}
+
+/* Digital card: white fast flag */
+.card-thumbnail--digital .card-thumbnail__flag {
+  color: #fff;
+  fill: #fff;
+}
+
+/* Light overlay — right side, white blur */
+.card-thumbnail__light {
+  position: absolute;
+  top: -13%;
+  right: -13%;
+  width: 36px;
+  height: 52px;
+  background: #fff;
+  opacity: 0.2;
+  mix-blend-mode: overlay;
+  filter: blur(5.5px);
+  transform: rotate(-1deg);
+}
+
+/* Shadow overlay — left side, dark blur */
+.card-thumbnail__shadow {
+  position: absolute;
+  top: -13%;
+  left: -28%;
+  width: 36px;
+  height: 52px;
+  background: #000;
+  opacity: 0.14;
+  mix-blend-mode: overlay;
+  filter: blur(9px);
+  transform: rotate(-1deg);
+}
+
+/* Center-align card thumbnails with list item content */
+.cards-list .wds-list-item-media {
+  align-self: center;
+}
+
+/* 4px gap between card list items */
+.cards-list--cards .wds-list-item + .wds-list-item {
+  margin-top: 4px;
+}
+
+/* ===== Team Cards Table ===== */
+
+.team-cards__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 32px;
+  margin-bottom: 32px;
+}
+
+.team-cards__search {
+  width: 292px;
+}
+
+/* Align search icon with text */
+.team-cards__search .np-input-group .tw-icon {
+  display: flex;
+  align-items: center;
+}
+
+.team-cards__search .np-input-group__prefix {
+  padding-left: 10px;
+}
+
+.team-cards-table .np-circle-border::after {
+  display: none;
+}
+
+.team-cards-table .card-thumbnail {
+  width: 64px;
+  height: 42px;
+  flex-shrink: 0;
+}
+
+.team-cards-table .np-table-container {
+  padding: 0;
+  background: transparent;
+}
+
+.team-cards-table .np-table-inner-container {
+  min-width: 880px;
+  overflow-x: auto;
+  background: var(--color-background-screen);
+  background-image: none;
+  border-radius: var(--radius-medium);
+}
+
+.team-cards-table .np-table-header {
+  min-inline-size: 0;
+  padding: 12px 8px;
+  background: var(--color-background-neutral);
+  color: var(--color-content-primary);
+}
+
+.team-cards-table .np-table-header:first-child,
+.team-cards-table .np-table-cell:first-child {
+  padding-inline-start: 8px;
+}
+
+.team-cards-table .np-table-header:last-child,
+.team-cards-table .np-table-cell:last-child {
+  padding-inline-end: 8px;
+}
+
+.team-cards-table .np-table-header-content {
+  padding: 0;
+  font-size: var(--wds-font-size-nav);
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.team-cards-table .team-cards-table__limits-header .np-table-header-content {
+  display: inline-flex;
+  width: auto;
+  padding: 4px 8px;
+  border-radius: var(--radius-small);
+  background: var(--color-background-screen);
+}
+
+.team-cards-table .np-table-cell {
+  height: 72px;
+  min-inline-size: 0;
+  padding: 8px;
+  background: var(--color-background-screen);
+  border-bottom: 1px solid var(--color-border-neutral);
+  vertical-align: middle;
+}
+
+.team-cards-table .np-table-row--separator {
+  display: none;
+}
+
+.team-cards-table .np-table-row:last-child .np-table-cell {
+  border-bottom: 0;
+}
+
+.team-cards-table .np-table-row--clickable .np-table-cell::before {
+  inset: 4px;
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
+  border-radius: var(--radius-small);
+}
+
+.team-cards-table .np-table-row--clickable .np-table-cell:first-child::before {
+  inset-inline-start: 4px;
+  width: calc(100% - 8px);
+}
+
+.team-cards-table__identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.team-cards-table__copy,
+.team-cards-table__limit {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.team-cards-table__primary {
+  display: block;
+  color: var(--color-content-primary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.team-cards-table__secondary {
+  display: block;
+  color: var(--color-content-secondary);
+  white-space: nowrap;
+}
+
+.team-cards-table__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  padding: 3px 8px;
+  border-radius: var(--radius-large);
+  background: var(--color-sentiment-warning-secondary);
+  color: var(--color-sentiment-warning-content);
+  white-space: nowrap;
+}
+
+.team-cards-table__status-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-sentiment-warning-primary);
+  color: var(--color-sentiment-warning-content);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.team-cards-table__limit {
+  gap: 4px;
+}
+
+.team-cards-table__track {
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-large);
+  background: var(--color-background-neutral);
+}
+
+.team-cards-table__bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-interactive-primary);
+}
+
+@media (max-width: 839px) {
+  .team-cards__header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .team-cards__search {
+    width: min(100%, 292px);
+  }
+}

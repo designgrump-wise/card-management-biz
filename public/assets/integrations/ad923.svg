@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Navigate away">
+<mask id="mask0_0_2089" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="2" y="2" width="12" height="12">
+<path id="Vector" d="M3.33333 2C2.59695 2 2 2.59695 2 3.33333V12.6667C2 13.4031 2.59695 14 3.33333 14H12.6667C13.4031 14 14 13.4031 14 12.6667V9.33333H12.6667V12.6667H3.33333V3.33333H6.66667V2H3.33333ZM14 6.66667V2.67333C14 2.30143 13.6985 2 13.3267 2H9.33333V3.33333H11.9999L7.52867 7.80467L8.47147 8.74747L12.6667 4.55223V6.66667H14Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FF00FF"/>
+</mask>
+<g mask="url(#mask0_0_2089)">
+<rect id="Color" width="16" height="16" fill="#163300"/>
+</g>
+</g>
+</svg>

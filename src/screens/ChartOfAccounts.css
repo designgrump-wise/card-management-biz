@@ -1,0 +1,191 @@
+.chart-accounts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-32);
+  width: 100%;
+  min-width: 0;
+  padding: var(--size-16) 0 var(--size-64);
+  color: var(--color-content-primary);
+  font-family: 'Inter:Regular', sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: -0.084px;
+}
+
+.chart-accounts__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-16);
+}
+
+.chart-accounts__header h1 {
+  margin: 0;
+  font-family: 'Inter:Semi_Bold', sans-serif;
+  font-size: 30px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.63px;
+}
+
+.chart-accounts__header > p {
+  margin: 0;
+  color: var(--color-content-secondary);
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: -0.176px;
+}
+
+.chart-accounts__toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--size-16);
+}
+
+.chart-accounts__new {
+  --Button-small-padding: 5px 8px;
+}
+
+.chart-accounts__new .wds-Button-label,
+.chart-accounts__code {
+  font-family: 'Inter:Semi_Bold', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 21.7px;
+  letter-spacing: -0.084px;
+}
+
+.chart-accounts__search {
+  width: 182px;
+  min-width: 0;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.chart-accounts__search .np-input {
+  min-height: 0;
+  height: 33.7px;
+  padding-block: 5px;
+  padding-inline-end: 8px;
+  border-color: #868685;
+  font: inherit;
+}
+
+.chart-accounts__table .np-table {
+  table-layout: fixed;
+}
+
+.chart-accounts__table .chart-accounts__code-heading {
+  width: 176px;
+}
+
+.chart-accounts__table .chart-accounts__action-heading .np-table-header-content {
+  font-size: 0;
+}
+
+.chart-accounts__name {
+  overflow-wrap: anywhere;
+}
+
+.chart-accounts__table .chart-accounts__action {
+  text-align: end;
+}
+
+.chart-accounts__table .np-icon-button {
+  background: var(--color-sentiment-negative-secondary);
+}
+
+.chart-accounts__table .np-icon-button:hover {
+  background: var(--color-sentiment-negative-secondary-hover);
+}
+
+.chart-accounts__empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--size-8);
+  margin: 0;
+  color: var(--color-content-secondary);
+  text-align: center;
+}
+
+.chart-accounts__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-8);
+}
+
+.chart-accounts__form label:not(:first-child) {
+  margin-top: var(--size-16);
+}
+
+.chart-accounts__form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--size-8);
+}
+
+.chart-accounts__error {
+  margin: var(--size-8) 0 0;
+  color: var(--color-sentiment-negative);
+}
+
+/* Snackbar is portalled; scope its imported appearance to this page's messages. */
+.wds-Snackbar:has(.chart-accounts__notification) {
+  padding-block-end: var(--size-32);
+}
+
+.wds-Snackbar-container:has(.chart-accounts__notification) {
+  --Prompt-border-radius: 10px;
+  --Prompt-padding-x: 16px;
+  --Prompt-padding-y: 8px;
+  inline-size: 375px;
+  max-inline-size: 100%;
+  background: #121511;
+  color: #fff;
+  box-shadow: 0 2px 2px rgba(69, 71, 69, 0.35);
+}
+
+.wds-Snackbar-container:has(.chart-accounts__notification) .wds-prompt__content-wrapper {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.wds-Snackbar-container:has(.chart-accounts__notification) .wds-prompt__media-wrapper,
+.wds-Snackbar-container:has(.chart-accounts__notification) .wds-prompt__dismiss {
+  display: none;
+}
+
+.wds-Snackbar-container:has(.chart-accounts__notification) .wds-Snackbar__body {
+  color: #fff;
+  font-family: 'Inter:Regular', sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 21.7px;
+  letter-spacing: -0.084px;
+}
+
+@media (max-width: 839.98px) {
+  .wds-Snackbar:has(.chart-accounts__notification) {
+    padding-block-end: calc(88px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 599.98px) {
+  .chart-accounts__toolbar {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .chart-accounts__search {
+    width: 100%;
+  }
+
+  .chart-accounts__table .chart-accounts__code-heading {
+    width: 80px;
+  }
+}

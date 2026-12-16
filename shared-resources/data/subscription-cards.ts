@@ -1,0 +1,30 @@
+export type SubscriptionCard = {
+  id: string;
+  detailId: string;
+  name: string;
+  merchant: string;
+  monthlyLimit: number;
+  spent: number;
+  paymentDueThisWeek?: boolean;
+};
+
+export const subscriptionCards: SubscriptionCard[] = [
+  {
+    id: 'password-manager',
+    detailId: '65000001',
+    name: 'Password manager',
+    merchant: '1Password',
+    monthlyLimit: 150,
+    spent: 130.42,
+    paymentDueThisWeek: true,
+  },
+  {
+    id: 'aws',
+    detailId: '65000002',
+    name: 'AWS',
+    merchant: 'Amazon',
+    monthlyLimit: 2500,
+    spent: 1842.67,
+    paymentDueThisWeek: true,
+  },
+];

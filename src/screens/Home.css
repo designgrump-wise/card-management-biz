@@ -1,0 +1,140 @@
+/* ===== Pay invoices promo card (business) ===== */
+
+.pay-invoices {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 32px 24px;
+  border: 1px solid var(--color-border-neutral);
+  border-radius: var(--radius-large);
+}
+
+.pay-invoices__dismiss {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
+.pay-invoices__illustration {
+  width: var(--size-72);
+  height: var(--size-72);
+}
+
+.pay-invoices__title {
+  margin: 8px 0 0;
+}
+
+.pay-invoices__body {
+  margin: 8px 0 0;
+  max-width: 42em;
+  color: var(--color-content-secondary);
+}
+
+.pay-invoices__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+/* ===== Your returns (business) ===== */
+
+/* Inverted content puts the subtitle on top; the title slot is empty, so drop it */
+.home__returns-item .wds-list-item-title:empty {
+  display: none;
+}
+
+.home__returns-disclaimer {
+  margin: 16px 0 0;
+  color: var(--color-content-secondary);
+}
+
+/* ===== Outgoing payments (business) ===== */
+
+.home__outgoing-subtitle {
+  margin-top: 4px;
+  color: var(--color-content-secondary);
+}
+
+/* ===== Transaction List — ListItem hover expansion ===== */
+
+.transactions-list {
+  margin: 0 -16px;
+  padding: 0 16px;
+  overflow: visible;
+}
+
+/* Hide navigation chevron and reclaim its grid space */
+.transactions-list .wds-list-item-control-wrapper {
+  display: none;
+}
+
+.transactions-list .wds-list-item-gridWrapper {
+  grid-template-columns: auto 1fr !important;
+  grid-template-areas: "media body" !important;
+}
+
+/* Transaction avatars: filled (no outline ring) */
+.transactions-list .np-circle-border::after {
+  display: none;
+}
+
+
+.transactions-list .wds-list-item-interactive:not(.wds-list-item-spotlight):not(.disabled):not(:disabled):hover:before,
+.transactions-list .wds-list-item-interactive:not(.wds-list-item-spotlight):not(.disabled):not(:disabled):active:before {
+  inset: 0 -16px;
+}
+
+/* ===== Home → Transactions Transition ===== */
+
+/* Page title hidden by default, section header visible */
+.home__tx-page-title {
+  opacity: 0;
+  position: absolute;
+  pointer-events: none;
+  transition: opacity 0.2s ease-out 0.1s;
+}
+
+.home__tx-section-header {
+  transition: opacity 0.15s ease-out;
+}
+
+.home--tx-transitioning .home__tx-section {
+  position: relative;
+  z-index: 10;
+  background: var(--color-background-screen);
+  transform: translateY(var(--tx-slide-offset, 0));
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Fade out section header, fade in page title */
+.home--tx-transitioning .home__tx-section-header {
+  opacity: 0;
+}
+
+.home--tx-transitioning .home__tx-page-title {
+  opacity: 1;
+  position: relative;
+  margin-bottom: 16px !important;
+}
+
+/* Content above transactions: covered by the sliding section */
+.home--tx-transitioning .home__tx-section ~ .section {
+  opacity: 0;
+  transition: opacity 0.25s ease-out;
+}
+
+/* Business: fade out transaction list items on desktop/tablet (table replaces them) */
+@media (min-width: 768px) {
+  .home--tx-transitioning .home__tx-list--business {
+    opacity: 0;
+    transition: opacity 0.25s ease-out;
+  }
+}
+
+/* Content above: fade out */
+.home--tx-transitioning > .section:not(.home__tx-section) {
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}

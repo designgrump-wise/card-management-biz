@@ -1,0 +1,299 @@
+.business-card-panel.sliding-panel {
+  box-sizing: border-box;
+  width: min(100%, 400px);
+  max-width: 400px;
+  min-width: 0;
+  inset-block-end: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: var(--radius-large);
+  background: transparent;
+  box-shadow: none;
+}
+
+.business-card-selection.wds-card-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--size-32);
+  min-width: 0;
+  padding: var(--size-56) var(--size-24);
+  overflow: visible;
+}
+
+.business-card-panel__close {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+  z-index: 1;
+}
+
+.business-card-selection__preview {
+  position: relative;
+  width: min(100%, 298px);
+  aspect-ratio: 298 / 188;
+  flex-shrink: 0;
+}
+
+.business-card-selection__shadow {
+  position: absolute;
+  top: -7px;
+  left: -35px;
+  max-width: none;
+  pointer-events: none;
+  transform: scaleX(-1);
+}
+
+.business-card-selection__image {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 298 / 188;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.business-card-selection__preview--frozen .business-card-selection__image {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.business-card-selection__frozen {
+  position: absolute;
+  inset-inline: 16px;
+  bottom: 16px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--color-background-elevated);
+  text-align: center;
+  font-size: 14px;
+}
+
+.business-card-selection__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 118px;
+  padding-block: 16px;
+}
+
+.business-card-selection__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+}
+
+.business-card-selection__icon--16 {
+  width: 16px;
+  height: 16px;
+}
+
+.business-card-selection__icon--18 {
+  width: 18px;
+  height: 18px;
+}
+
+.business-card-selection__icon--28 {
+  width: 28px;
+  height: 28px;
+}
+
+.business-card-selection .business-card-selection__icon > img {
+  max-width: none;
+  border-radius: 0;
+  object-fit: contain;
+}
+
+.business-card-selection__actions .np-circular-btn {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.business-card-selection__actions .np-circle {
+  min-width: 56px;
+  min-height: 56px;
+  width: 56px;
+  height: 56px;
+  margin-block-end: 8px;
+  background: var(--color-interactive-accent);
+}
+
+.business-card-selection__actions .np-circular-btn-label {
+  font-family: 'Inter:Semi_Bold', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  font-style: normal;
+  line-height: 1.55;
+  letter-spacing: -0.084px;
+  color: var(--color-interactive-control);
+  text-align: center;
+}
+
+.business-card-selection__limit-card.wds-card-widget {
+  width: 100%;
+  padding: 16px 24px;
+  border-radius: 24px;
+  gap: 8px;
+}
+
+.business-card-selection__limit-card .wds-card-widget__header {
+  min-height: 36px;
+  padding-top: 4px;
+}
+
+.business-card-selection__limit-card .wds-card-widget__title {
+  font-family: 'Inter:Medium', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  font-style: normal;
+  line-height: 19.6px;
+  letter-spacing: -0.252px;
+  color: var(--color-content-secondary);
+}
+
+.business-card-selection__update,
+.business-card-selection__remaining {
+  font-family: 'Inter:Semi_Bold', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  font-style: normal;
+  line-height: 21.7px;
+  letter-spacing: -0.084px;
+}
+
+.business-card-selection__limit-card .wds-card-widget__content {
+  gap: 8px;
+}
+
+.business-card-selection__limit {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.business-card-selection__amount {
+  margin: 0 0 4px;
+  font-family: 'Inter:Semi_Bold', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  font-style: normal;
+  line-height: 24.3px;
+  letter-spacing: -0.252px;
+}
+
+.business-card-selection__limit .np-progress {
+  height: 8px;
+  margin: 0;
+  background: var(--color-background-neutral);
+}
+
+.business-card-selection__limit .np-progress::-webkit-progress-bar {
+  background: var(--color-background-neutral);
+}
+
+.business-card-selection__limit .np-progress::-webkit-progress-value {
+  background: var(--color-interactive-control);
+  border-radius: 999px;
+}
+
+.business-card-selection__limit .np-progress::-moz-progress-bar {
+  background: var(--color-interactive-control);
+  border-radius: 999px;
+}
+
+.business-card-selection__remaining {
+  margin: 0;
+  text-align: right;
+}
+
+.business-card-selection__vendor-list {
+  width: 100%;
+}
+
+.business-card-selection__vendor.wds-list-item {
+  padding-inline: 0;
+}
+
+.business-card-selection__vendor::after {
+  display: none;
+}
+
+.business-card-selection__vendor .wds-list-item-gridWrapper,
+.business-card-selection__vendor .wds-list-item-view {
+  display: flex;
+  align-items: center;
+  gap: var(--size-12);
+  inline-size: 100%;
+  min-width: 0;
+}
+
+.business-card-selection__vendor .wds-list-item-media {
+  flex: 0 0 auto;
+}
+
+.business-card-selection__vendor .wds-list-item-title,
+.business-card-selection__vendor .wds-list-item-title-value {
+  font-family: 'Inter:Semi_Bold', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  font-style: normal;
+  line-height: 24px;
+  letter-spacing: -0.176px;
+}
+
+.business-card-selection__vendor-value {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.business-card-selection__vendor .wds-list-item-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.business-card-selection__vendor .wds-list-item-value {
+  text-align: right;
+}
+
+.business-card-selection__vendor .wds-list-item-control-wrapper {
+  inline-size: 0;
+  padding-inline: 0;
+}
+
+.business-card-selection__dialog dl {
+  display: grid;
+  gap: 8px;
+}
+
+.business-card-selection__dialog dd {
+  margin: 0 0 16px;
+}
+
+.business-card-selection__pin {
+  margin-block: 24px;
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-align: center;
+}
+
+@media (max-width: 360px) {
+  .business-card-selection.wds-card-container {
+    padding-inline: var(--size-16);
+  }
+  .business-card-selection__limit-card.wds-card-widget {
+    padding-inline: 16px;
+  }
+}
