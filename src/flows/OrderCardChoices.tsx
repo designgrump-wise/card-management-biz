@@ -495,11 +495,11 @@ export function CardUseChoices({
               title={t(labelKey)}
               media={
                 <ListItem.AvatarView
-                  size={48}
+                  size={32}
                   aria-hidden="true"
                   className="[&_.np-avatar-view-content]:bg-[var(--oc-use-dark)]! [&_.np-avatar-view-content]:text-[var(--oc-use-accent)]!"
                 >
-                  <Icon size={24} />
+                  <Icon />
                 </ListItem.AvatarView>
               }
               control={
@@ -548,18 +548,15 @@ export function CardUseChoices({
                 subtitle={t(`orderCard.format.${option}Description`)}
                 media={
                   <ListItem.AvatarView
-                    size={48}
+                    size={32}
                     aria-hidden="true"
                     className="[&_.np-avatar-view-content]:border [&_.np-avatar-view-content]:border-[var(--color-border-neutral)] [&_.np-avatar-view-content]:bg-transparent!"
                   >
                     <Image
                       src={`/assets/order-card-design/${icon}`}
-                      width={24}
-                      height={24}
                       alt=""
-
                       loading="eager"
-                      className="size-6! rounded-none! object-contain!"
+                      className="size-[var(--circle-icon-size)]! rounded-none! object-contain!"
                     />
                   </ListItem.AvatarView>
                 }
