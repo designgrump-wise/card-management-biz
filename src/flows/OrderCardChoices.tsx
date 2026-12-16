@@ -91,7 +91,7 @@ const accountBadges: Partial<Record<string, readonly [typeof General, string, st
 
 export function SpendingAccountAvatar({
   accountId,
-  size = 48,
+  size = 32,
 }: {
   accountId: string
   size?: 32 | 48
@@ -109,7 +109,7 @@ export function SpendingAccountAvatar({
         } as React.CSSProperties
       }
     >
-      <Icon size={size === 32 ? 16 : 24} />
+      <Icon />
     </AvatarView>
   )
 }
@@ -137,7 +137,7 @@ function SpendingAccountChoices({
       <div
         role="radiogroup"
         aria-label={t('orderCard.summaryAccount')}
-        className={`${choiceGrid} [&>.wds-list-item]:m-0!`}
+        className={`${choiceGrid} [&>.wds-list-item]:m-0! [&_.wds-list-item-gridWrapper]:h-full`}
       >
         {shown.map((account) => (
           <ListItem
@@ -176,8 +176,8 @@ function SpendingAccountChoices({
               </Body>
             }
             media={
-              <ListItem.AvatarView size={48}>
-                <PersonPlus size={24} />
+              <ListItem.AvatarView size={32}>
+                <PersonPlus />
               </ListItem.AvatarView>
             }
             control={
