@@ -87,7 +87,7 @@ export function OrderCardControls({
   const { t } = useLanguage()
 
   return (
-    <div className="flex min-w-0 flex-col gap-8">
+    <div className="flex min-w-0 flex-col gap-4">
       {isSubscription && (
         <OrderCardSection titleId="order-card-basics-title" title={t('orderCard.controls.label')}>
           <div className="flex flex-col items-start gap-4 pb-2 font-['Inter:Regular'] text-base font-normal not-italic leading-6 tracking-[-0.176px]">

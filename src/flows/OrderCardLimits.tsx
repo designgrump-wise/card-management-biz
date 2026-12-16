@@ -79,7 +79,7 @@ export function OrderCardLimits({
     onLimitsChange(limits.map((limit) => (limit.id === id ? { ...limit, ...patch } : limit)))
 
   return (
-    <div className="flex min-w-0 flex-col gap-8">
+    <div className="flex min-w-0 flex-col gap-4">
       {showVendorLock && (
         <OrderCardSection titleId="order-card-vendor-title" title="Vendor lock">
           <div className={limitContent}>
