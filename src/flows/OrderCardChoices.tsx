@@ -262,7 +262,12 @@ export function CardTypeChoices({
   const id = useId()
   return (
     <div className="flex flex-col">
-      <CardContainer as="section" className={sectionCard} aria-labelledby={`${id}-type-title`}>
+      <CardContainer
+        as="section"
+        spotlight="active"
+        className={sectionCard}
+        aria-labelledby={`${id}-type-title`}
+      >
         <div className="flex items-center justify-between gap-4">
           <h2 id={`${id}-type-title`} className={sectionCardHeading}>
             {t('orderCard.step.cardType')}
@@ -292,12 +297,13 @@ export function CardTypeChoices({
         </div>
       </CardContainer>
       <div
-        inert={cardType === 'credit'}
-        className="grid grid-rows-[1fr] transition-[grid-template-rows,opacity,visibility] duration-300 inert:invisible inert:grid-rows-[0fr] inert:opacity-0 motion-reduce:transition-none"
+        inert={cardType === 'credit' ? '' : undefined}
+        className="grid grid-rows-[1fr] transition-[grid-template-rows,opacity,visibility] duration-300 inert:invisible inert:grid-rows-[0fr] inert:overflow-hidden inert:opacity-0 motion-reduce:transition-none"
       >
-        <div className="min-h-0 min-w-0 overflow-hidden">
+        <div className="min-h-0 min-w-0">
           <CardContainer
             as="section"
+            spotlight="active"
             className={`${sectionCard} mt-4`}
             aria-labelledby={`${id}-account-title`}
           >
@@ -497,7 +503,12 @@ export function CardUseChoices({
   const suggestedFormat = CARD_USES.find((option) => option.id === use)?.recommendedFormat
   return (
     <div className="flex flex-col gap-4">
-      <CardContainer as="section" className={sectionCard} aria-labelledby={`${id}-use`}>
+      <CardContainer
+        as="section"
+        spotlight="active"
+        className={sectionCard}
+        aria-labelledby={`${id}-use`}
+      >
         <h2 id={`${id}-use`} className={sectionCardHeading}>
           {t('orderCard.step.cardUse')}
         </h2>
@@ -529,7 +540,12 @@ export function CardUseChoices({
           ))}
         </div>
       </CardContainer>
-      <CardContainer as="section" className={sectionCard} aria-labelledby={`${id}-format`}>
+      <CardContainer
+        as="section"
+        spotlight="active"
+        className={sectionCard}
+        aria-labelledby={`${id}-format`}
+      >
         <div className="flex items-center justify-between gap-4">
           <h2 id={`${id}-format`} className={sectionCardHeading}>
             {t('orderCard.cardFormatQuestion')}
@@ -594,7 +610,12 @@ export function CardUseChoices({
         </div>
       </CardContainer>
       {format === 'physical' && designPermissions && (
-        <CardContainer as="section" className={sectionCard} aria-labelledby={`${id}-design`}>
+        <CardContainer
+          as="section"
+          spotlight="active"
+          className={sectionCard}
+          aria-labelledby={`${id}-design`}
+        >
           <h2 id={`${id}-design`} className={sectionCardHeading}>
             {t('orderCard.cardDesignQuestion')}
           </h2>

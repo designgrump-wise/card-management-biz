@@ -70,6 +70,7 @@ function ControlCard({ title, id, children }: { title: string; id: string; child
   return (
     <CardWidget
       as="section"
+      spotlight="active"
       aria-labelledby={id}
       className="rounded-3xl! px-[23px]! py-[15px]! [--CardWidget-inset:0px] [&_.wds-card-widget__header]:pt-1"
       header={{

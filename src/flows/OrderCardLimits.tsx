@@ -83,6 +83,7 @@ export function OrderCardLimits({
       {showVendorLock && (
         <CardWidget
           as="section"
+          spotlight="active"
           header={{
             title: (
               <span id="order-card-vendor-title" className={headingClass}>
@@ -134,6 +135,7 @@ export function OrderCardLimits({
 
       <CardWidget
         as="section"
+        spotlight="active"
         className="[--CardWidget-header-spacing:8px]"
         header={
           isTeamOrder
@@ -281,7 +283,7 @@ export function OrderCardLimits({
         title="Account limits"
         body={
           <div className="flex flex-col">
-            <CardContainer className="rounded-[var(--radius-large)]! p-6!">
+            <CardContainer spotlight="active" className="rounded-[var(--radius-large)]! p-6!">
               <div className="flex flex-col gap-3">
                 <p className="m-0! text-[var(--color-content-secondary)]">
                   Based on what other cardholders have spent so far.
