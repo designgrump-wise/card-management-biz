@@ -59,6 +59,15 @@ export function isCardLimitReached(spent: number, limit: number): boolean {
   return limit > 0 && spent >= limit
 }
 
+export const cardStatusLabels: Record<CardDetail['status'], string> = {
+  active: 'Ready to use',
+  frozen: 'Frozen',
+  blocked: 'Spending blocked',
+  ordered: 'Ordered',
+  inactive: 'Inactive',
+  compromised: 'Compromised',
+}
+
 export function getCardStatus(card: CardDetail): CardDetail['status'] {
   return card.status === 'active' && isCardLimitReached(card.spent, card.limit)
     ? 'blocked'

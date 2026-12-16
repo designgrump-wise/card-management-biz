@@ -663,12 +663,12 @@ function AppInner() {
   }, [subPage]);
 
   const editingPolicy = activeNavItem === 'Policies' && policyEditorBack !== null;
-  const isFluidLayout = !subPage && (
+  const isFluidLayout = subPage?.type === 'card-details' || (!subPage && (
     activeNavItem === 'Card requests' ||
     activeNavItem === 'Expenses' ||
     (accountType === 'business' && activeNavItem === 'Budgets') ||
     (accountType !== 'business' && activeNavItem === 'Cards')
-  );
+  ));
   const showBack = editingPolicy || selectedTransaction !== null || ['Account', 'Transactions', 'Insights'].includes(activeNavItem) || subPage !== null;
   const showBackClass = (editingPolicy || selectedTransaction !== null || activeNavItem === 'Account' || subPage !== null) ? ' topbar-wrapper--show-back' : '';
   // Transactions and Insights are reached from the sidebar above 840px, so they
@@ -731,10 +731,24 @@ function AppInner() {
       if (subPage.type === 'card-details') {
         const card = cardDetails.find((item) => item.id === subPage.cardId);
         if (!card) return <div>Card not found.</div>;
-        return <CardDetails key={card.id} card={card} onUpdate={(changes) => updateCard(card.id, changes)} spendingLinks={accountType === 'business' ? <CardSpendingLinks card={card} budgets={cardBudgets} onOpen={selection => {
-          handleNavigate(selection?.type === 'budget' ? 'Budgets' : 'Policies');
-          setSpendingSelection(selection);
-        }} /> : undefined} />;
+        return (
+          <CardDetails
+            key={card.id}
+            card={card}
+            onUpdate={changes => updateCard(card.id, changes)}
+            onOpenTransactions={() => handleNavigate('Transactions')}
+            spendingLinks={accountType === 'business' ? (
+              <CardSpendingLinks
+                card={card}
+                budgets={cardBudgets}
+                onOpen={selection => {
+                  handleNavigate(selection?.type === 'budget' ? 'Budgets' : 'Policies');
+                  setSpendingSelection(selection);
+                }}
+              />
+            ) : undefined}
+          />
+        );
       }
       if (subPage.type === 'jar-account') {
         const jar = getJar(subPage.jarId);

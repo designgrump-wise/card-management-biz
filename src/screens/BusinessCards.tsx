@@ -1,7 +1,6 @@
-import { useRef, useState, type ComponentType, type ReactNode } from "react"
+import { useRef, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 import {
-  AvatarView,
   Button,
   SearchInput,
   SelectInput,
@@ -19,13 +18,12 @@ import {
   ChevronRight,
   Team,
 } from "@transferwise/icons"
-import { getCardStatus, type CardDetail as CardRecord } from "@shared/data/card-details"
+import { cardStatusLabels, getCardStatus, type CardDetail as CardRecord } from "@shared/data/card-details"
 import { formatCardMoney } from "@shared/data/credit-account"
-import { davidListerAvatar } from "@shared/data/user-avatars"
 import { useLanguage } from "../context/Language"
 import { usePrototypeNames } from "../context/PrototypeNames"
 import { BusinessCardPanel } from "../components/BusinessCardPanel"
-import { CardholderAvatar } from "../components/CardholderAvatar"
+import { CardThumbnail } from "../components/CardThumbnail"
 import { CardLimitProgress } from "../components/CardLimitProgress"
 import "./BusinessCards.css"
 
@@ -58,49 +56,12 @@ function getLimitUsage(card: BusinessCard) {
 }
 
 const tableAssetPath = "/assets/business-cards"
-const statusLabels: Record<CardRecord["status"], string> = {
-  active: "Ready to use",
-  frozen: "Frozen",
-  blocked: "Spending blocked",
-  ordered: "Ordered",
-  inactive: "Inactive",
-  compromised: "Compromised",
-}
 
 function getCardLabel(card: BusinessCard) {
   // Unnamed cards receive a generated type title in the shared record.
   const cardName = card.title.trim()
   const defaultTitle = `${card.type === "physical" ? "Physical" : "Digital"}${card.fundingType === "credit" ? " credit" : ""} card`
   return cardName && cardName !== defaultTitle ? cardName : `•••• ${card.lastFour}`
-}
-
-function AccountIcon({ card }: { card: BusinessCard }) {
-  const kind =
-    card.accountNameKey === "home.currentAccount" || card.fundingType === "credit"
-      ? "main"
-      : /engineering/i.test(card.account)
-        ? "engineering"
-        : /travel/i.test(card.account)
-          ? "travel"
-          : "group"
-  const icons = {
-    main: "a8f0e.svg",
-    engineering: "73b38.svg",
-    travel: "7f6c3.svg",
-    group: "42597.svg",
-  }
-
-  return (
-    <AvatarView
-      size={24}
-      className={`business-cards__account-icon business-cards__account-icon--${kind}`}
-      aria-hidden="true"
-    >
-      <span className="business-cards__account-icon-image">
-        <img src={`${tableAssetPath}/${icons[kind]}`} alt="" />
-      </span>
-    </AvatarView>
-  )
 }
 
 function CardFilter({
@@ -149,13 +110,11 @@ export function BusinessCards({
   cards: cardDetails,
   onUpdateCard,
   onNavigateCard,
-  CardThumbnail,
   renderSpendingLinks,
 }: {
   cards: CardRecord[]
   onUpdateCard: (cardId: string, changes: Partial<CardRecord>) => void
   onNavigateCard?: (cardId: string) => void
-  CardThumbnail: ComponentType<{ image: string }>
   renderSpendingLinks?: (card: CardRecord) => ReactNode
 }) {
   const { t, language } = useLanguage()
@@ -193,7 +152,7 @@ export function BusinessCards({
       switch (sortBy) {
         case "card": return getCardLabel(card)
         case "holder": return card.holder
-        case "status": return statusLabels[card.status]
+        case "status": return cardStatusLabels[card.status]
         default: return card.account
       }
     }
@@ -242,7 +201,7 @@ export function BusinessCards({
           children: (
             <div className="business-cards__card">
               <div className="business-cards__thumbnail">
-                <CardThumbnail image={card.image} />
+                <CardThumbnail size="small" image={card.image} />
                 {overlayIcon && (
                   <span className="business-cards__card-overlay" aria-hidden="true">
                     <img src={`${tableAssetPath}/${overlayIcon}`} alt="" />
@@ -262,26 +221,13 @@ export function BusinessCards({
         },
         {
           className: "business-cards__cell business-cards__cell--holder",
-          children: (
-            <div className="business-cards__holder">
-              <CardholderAvatar
-                size={32}
-                imgSrc={card.holderImage ?? (card.team === "mine" ? davidListerAvatar : undefined)}
-                profileName={card.holder}
-                className="business-cards__holder-avatar"
-                aria-hidden="true"
-              />
-              <span className="business-cards__holder-label">
-                {card.holder}
-              </span>
-            </div>
-          ),
+          children: <span className="business-cards__holder-label">{card.holder}</span>,
         },
         {
           className: "business-cards__cell business-cards__cell--status",
           children: (
             <Tag
-              label={statusLabels[card.status]}
+              label={cardStatusLabels[card.status]}
               size="large"
               sentiment={sentiment}
               className="business-cards__status"
@@ -290,12 +236,7 @@ export function BusinessCards({
         },
         {
           className: "business-cards__cell business-cards__cell--account",
-          children: (
-            <div className="business-cards__account">
-              <AccountIcon card={card} />
-              <span className="business-cards__account-label">{card.account}</span>
-            </div>
-          ),
+          children: <span className="business-cards__account-label">{card.account}</span>,
         },
         {
           className: "business-cards__cell business-cards__cell--limit",
@@ -366,7 +307,7 @@ export function BusinessCards({
                 "compromised",
               ].map((value) => ({
                 value,
-                label: statusLabels[value as CardRecord["status"]],
+                label: cardStatusLabels[value as CardRecord["status"]],
               })),
             ]}
           />
