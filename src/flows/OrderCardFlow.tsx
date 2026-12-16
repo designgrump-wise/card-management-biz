@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import {
-  AvatarView,
   Button,
   FlowNavigation,
   IconButton,
@@ -45,8 +44,6 @@ type Cardholder = {
 
 type Props = {
   onClose: () => void
-  avatarUrl?: string
-  initials: string
   personalAvatarUrl?: string
 }
 
@@ -125,7 +122,7 @@ function CardholderOption({
   )
 }
 
-export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl }: Props) {
+export function OrderCardFlow({ onClose, personalAvatarUrl }: Props) {
   const { t, language } = useLanguage()
   const { consumerName } = usePrototypeNames()
   const accounts = useVisibleAccounts('business')
@@ -350,11 +347,6 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
     setControls(DEFAULT_CONTROLS)
     setLimits(DEFAULT_LIMITS)
   }
-  const flowAvatar = avatarUrl ? (
-    <AvatarView size={40} imgSrc={avatarUrl} />
-  ) : (
-    <AvatarView size={40}>{initials}</AvatarView>
-  )
 
   if (finished && cardType && cardFormat) {
     return (
@@ -378,16 +370,20 @@ export function OrderCardFlow({ onClose, avatarUrl, initials, personalAvatarUrl 
         activeStep={stepIndex}
         steps={steps}
         onClose={onClose}
-        avatar={flowAvatar}
         onGoBack={goBack}
         logo={
-          <IconButton size={40} priority="tertiary" aria-label={t('orderCard.back')} onClick={goBack}>
+          <IconButton
+            size={40}
+            priority={activeStep === 'design' ? 'secondary-neutral' : 'tertiary'}
+            aria-label={t('orderCard.back')}
+            onClick={goBack}
+          >
             <ArrowLeft size={24} />
           </IconButton>
         }
       />
       {!isReview ? (
-        <div className="order-card-flow__main">
+        <div className="order-card-flow__main" data-step={activeStep}>
           <div key={activeStep} className="order-card-flow__main-inner">
             <div className="order-card-flow__heading">
               <div className="order-card-flow__heading-copy">

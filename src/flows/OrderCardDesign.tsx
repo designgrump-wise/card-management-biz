@@ -1,8 +1,8 @@
 import Image from '@/components/PrototypeImage'
-import { IconButton, Tag } from '@transferwise/components'
-import { ArrowLeft, ArrowRight } from '@transferwise/icons'
+import { Tag } from '@transferwise/components'
+import { Check } from '@transferwise/icons'
 import { businessDigitalCardStyles } from '@shared/data/business-card-styles'
-import type { CardLArtwork } from '../components/WiseCardArtwork'
+import { CardL, type CardLArtwork } from '../components/WiseCardArtwork'
 import { useLanguage } from '../context/Language'
 import type { CardDesign } from './OrderCardChoices'
 
@@ -41,6 +41,36 @@ export function selfCardArtwork(format: CardFormat, design: SelfCardDesign): Car
   }
 }
 
+const physicalDesigns = ['standard', 'signature'] as const
+const swatchPath = '/assets/order-card-design'
+
+function DesignPreview({
+  artwork,
+  price,
+  title,
+  description,
+}: {
+  artwork: CardLArtwork
+  price: string
+  title: string
+  description: string
+}) {
+  return (
+    <>
+      <span className="order-card-design__preview">
+        <span className="order-card-design__face">
+          <CardL artwork={artwork} withShadow={false} />
+        </span>
+      </span>
+      <span className="order-card-design__details">
+        <Tag label={price} size="small" />
+        <span className="order-card-design__title">{title}</span>
+        <span className="order-card-design__description">{description}</span>
+      </span>
+    </>
+  )
+}
+
 export function OrderCardDesign({
   format,
   design,
@@ -51,145 +81,96 @@ export function OrderCardDesign({
   onChange: (design: SelfCardDesign) => void
 }) {
   const { t } = useLanguage()
-  const isDigital = format === 'digital'
-  const variant = isDigital ? 'signature' : design.physicalDesign
-  const isStandard = variant === 'standard'
-  const options: CardDesign[] = isDigital ? ['signature'] : ['standard', 'signature']
-  const nextPhysical: CardDesign = isStandard ? 'signature' : 'standard'
-  const swatchPath = '/assets/order-card-design'
-  const title = t(`orderCard.design.${variant}`)
-  const description = isDigital
-    ? t('orderCard.design.signatureDescription')
-    : t(
-        isStandard
-          ? 'orderCard.design.standardPickerDescription'
-          : 'orderCard.design.signaturePickerDescription',
-      )
 
-  return (
-    <div className="flex w-full flex-col items-center gap-4 py-5 sm:py-10">
-      <div className="@container relative grid min-h-[180px] w-full grid-cols-1 place-items-center py-6 sm:min-h-64">
-        {options.map((option) => {
-          const artwork = selfCardArtwork(format, { ...design, physicalDesign: option })
-          const selected = option === variant
-          const side =
-            option === 'standard'
-              ? '-translate-x-[12%] sm:-translate-x-(--oc-card-offset) sm:-rotate-8'
-              : 'translate-x-[12%] sm:translate-x-(--oc-card-offset) sm:rotate-8'
-
+  if (format === 'physical') {
+    return (
+      <fieldset
+        className="order-card-design order-card-design--physical"
+        aria-labelledby="order-card-title"
+      >
+        {physicalDesigns.map((option) => {
+          const choice = { ...design, physicalDesign: option }
           return (
-            <Image
-              key={option}
-              src={artwork.src}
-              width={artwork.width}
-              height={artwork.height}
-              alt=""
-
-              loading="eager"
-              className={`pointer-events-none col-start-1 row-start-1 h-auto w-[78%] rounded-[16px] [--oc-card-offset:min(44%,calc(50cqi_-_47%))] [max-inline-size:328px]! ${artwork.tone ?? ''} ${
-                selected ? 'z-1' : `${side} opacity-0 sm:scale-[.87] sm:opacity-40`
-              } ${isDigital ? '' : 'motion-safe:transition-[translate,rotate,scale,opacity] motion-safe:duration-200 motion-safe:ease-out'}`}
-            />
+            <label key={option} className="order-card-design__option">
+              <input
+                className="sr-only"
+                type="radio"
+                name="physical-card-design"
+                value={option}
+                checked={design.physicalDesign === option}
+                onChange={() => onChange(choice)}
+              />
+              <DesignPreview
+                artwork={selfCardArtwork('physical', choice)}
+                price={t(`orderCard.design.${option}Price`)}
+                title={t(`orderCard.design.${option}`)}
+                description={t(`orderCard.design.${option}PickerDescription`)}
+              />
+            </label>
           )
         })}
-        {!isDigital && (
-          <IconButton
-            priority="secondary"
-            size={48}
-            aria-label={t(isStandard ? 'orderCard.design.next' : 'orderCard.design.previous')}
-            className={`absolute! top-1/2! z-2 -translate-y-1/2 ${isStandard ? 'end-0!' : 'start-0!'}`}
-            onClick={() => onChange({ ...design, physicalDesign: nextPhysical })}
-          >
-            {isStandard ? <ArrowRight size={24} /> : <ArrowLeft size={24} />}
-          </IconButton>
-        )}
-      </div>
-      <div aria-live="polite" className="flex flex-col items-center gap-2 text-center">
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <h2 className="m-0! text-[26px] leading-[1.22] font-semibold tracking-[-0.52px]">
-            {title}
-          </h2>
-          <Tag
-            label={t(
-              isDigital || isStandard ? 'orderCard.free' : 'orderCard.design.signaturePrice',
-            )}
-            size="small"
-          />
-        </div>
-        <p className="m-0! text-sm leading-[1.55] text-[var(--color-content-secondary)]">
-          {description}
-        </p>
-      </div>
-      {isDigital && (
-        <fieldset className="m-0 flex min-w-0 flex-wrap justify-center gap-4 border-0 p-0">
-          <legend className="sr-only">{t('orderCard.design.colour.label')}</legend>
-          {colours.map(({ id, swatch }) => {
-            const selected = design.digitalColour === id
-            return (
-              <label key={id} className="relative block size-10 shrink-0 cursor-pointer">
-                <input
-                  type="radio"
-                  name="card-design-colour"
-                  value={id}
-                  aria-label={t(`orderCard.design.colour.${id}`)}
-                  checked={selected}
-                  onChange={() => onChange({ ...design, digitalColour: id })}
-                  className="peer sr-only"
+      </fieldset>
+    )
+  }
+
+  return (
+    <div className="order-card-design order-card-design--digital">
+      <DesignPreview
+        artwork={selfCardArtwork('digital', design)}
+        price={t('orderCard.free')}
+        title={t('orderCard.design.standard')}
+        description={t('orderCard.design.digitalDescription')}
+      />
+      <fieldset className="order-card-design__colours">
+        <legend className="sr-only">{t('orderCard.design.colour.label')}</legend>
+        {colours.map(({ id, swatch }) => {
+          const selected = design.digitalColour === id
+          return (
+            <label key={id} className="order-card-design__colour">
+              <input
+                className="sr-only"
+                type="radio"
+                name="card-design-colour"
+                value={id}
+                aria-label={t(`orderCard.design.colour.${id}`)}
+                checked={selected}
+                onChange={() => onChange({ ...design, digitalColour: id })}
+              />
+              <span className="order-card-design__swatch" aria-hidden="true">
+                <Image
+                  src={`${swatchPath}/${swatch}`}
+                  width={40}
+                  height={40}
+                  alt=""
+                  loading="eager"
                 />
-                <span
-                  aria-hidden="true"
-                  className="relative block size-10 rounded-full peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4"
-                >
-                  <span
-                    className={`absolute inset-0 overflow-hidden rounded-full ${selected ? "[mask-image:url('/assets/order-card-design/17d70.svg')] [mask-position:-3px_-3px] [mask-size:46px_46px]" : ''}`}
-                  >
-                    <Image
-                      src={`${swatchPath}/${swatch}`}
-                      width={40}
-                      height={40}
-                      alt=""
-
-                      loading="eager"
-                    />
-                    <Image
-                      src={`${swatchPath}/e5e5b.svg`}
-                      width={40}
-                      height={40}
-                      alt=""
-
-                      loading="eager"
-                      className="absolute inset-0"
-                    />
+                <Image
+                  src={`${swatchPath}/e5e5b.svg`}
+                  width={40}
+                  height={40}
+                  alt=""
+                  loading="eager"
+                />
+              </span>
+              {selected && (
+                <>
+                  <Image
+                    src={`${swatchPath}/9b7e1.svg`}
+                    width={46}
+                    height={46}
+                    alt=""
+                    loading="eager"
+                    className="order-card-design__ring"
+                  />
+                  <span className="order-card-design__check" aria-hidden="true">
+                    <Check size={24} />
                   </span>
-                  {selected && (
-                    <>
-                      <Image
-                        src={`${swatchPath}/9b7e1.svg`}
-                        width={46}
-                        height={46}
-                        alt=""
-
-                        loading="eager"
-                        className="absolute -inset-[3px] [max-inline-size:none]! [mask-image:url('/assets/order-card-design/17d70.svg')]"
-                      />
-                      <span className="absolute right-0 bottom-0 grid size-4 place-items-center rounded-full bg-[var(--color-sentiment-positive,#2f5711)]">
-                        <Image
-                          src={`${swatchPath}/be39c.svg`}
-                          width={13}
-                          height={13}
-                          alt=""
-
-                          loading="eager"
-                        />
-                      </span>
-                    </>
-                  )}
-                </span>
-              </label>
-            )
-          })}
-        </fieldset>
-      )}
+                </>
+              )}
+            </label>
+          )
+        })}
+      </fieldset>
     </div>
   )
 }

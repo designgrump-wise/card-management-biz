@@ -1001,12 +1001,7 @@ function AppInner() {
           />
         )}
         {activeFlow.type === 'order-card' && (
-          <OrderCardFlow
-            onClose={handleCloseFlow}
-            avatarUrl={avatarUrl}
-            initials={activeInitials}
-            personalAvatarUrl={personalAvatarUrl}
-          />
+          <OrderCardFlow onClose={handleCloseFlow} personalAvatarUrl={personalAvatarUrl} />
         )}
         {activeFlow.type === 'open-plus' && (
           <OpenPlus

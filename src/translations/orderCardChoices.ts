@@ -12,9 +12,8 @@ export const orderCardChoicesEn = {
   'orderCard.formatComparison.online.physical': 'Pay online with your card details',
   'orderCard.formatComparison.online.digital': 'Pay online with your digital card details',
   'orderCard.step.cardDesign': 'Design',
-  'orderCard.cardDesignTitle': 'Pick a design',
-  'orderCard.design.next': 'Next design',
-  'orderCard.design.previous': 'Previous design',
+  'orderCard.cardDesignTitle': 'Choose your card design',
+  'orderCard.design.standardPrice': '3 GBP',
   'orderCard.design.standardPickerDescription':
     'Our iconic green card to spend and withdraw money anywhere.',
   'orderCard.design.signaturePickerDescription':
@@ -95,7 +94,7 @@ export const orderCardChoicesEn = {
   'orderCard.format.reasonDetail.other':
     'Pay in person or online, and withdraw cash when you need it.',
   'orderCard.design.standardDescription': 'Best for everyday spending',
-  'orderCard.design.signatureDescription': 'Best for instant online spending.',
+  'orderCard.design.digitalDescription': 'Best for instant online spending.',
   'orderCard.design.signaturePrice': '7 GBP',
   'orderCard.spendingAccountQuestionSelf': 'Where will you be spending from?',
   'orderCard.spendingAccountQuestionNamed': 'Where will {name} be spending from?',
@@ -121,9 +120,8 @@ export const orderCardChoicesEs = {
   'orderCard.formatComparison.online.physical': 'Paga online con los datos de tu tarjeta',
   'orderCard.formatComparison.online.digital': 'Paga online con los datos de tu tarjeta digital',
   'orderCard.step.cardDesign': 'Diseño de la tarjeta',
-  'orderCard.cardDesignTitle': 'Elige un diseño',
-  'orderCard.design.next': 'Siguiente diseño',
-  'orderCard.design.previous': 'Diseño anterior',
+  'orderCard.cardDesignTitle': 'Elige el diseño de tu tarjeta',
+  'orderCard.design.standardPrice': '3 GBP',
   'orderCard.design.standardPickerDescription':
     'Nuestra emblemática tarjeta verde para pagar y retirar dinero en cualquier lugar.',
   'orderCard.design.signaturePickerDescription':
@@ -205,7 +203,7 @@ export const orderCardChoicesEs = {
   'orderCard.format.reasonDetail.other':
     'Paga en persona o por internet y retira efectivo cuando lo necesites.',
   'orderCard.design.standardDescription': 'Ideal para gastos diarios',
-  'orderCard.design.signatureDescription': 'Ideal para pagar online al instante.',
+  'orderCard.design.digitalDescription': 'Ideal para pagar online al instante.',
   'orderCard.design.signaturePrice': '7 GBP',
   'orderCard.spendingAccountQuestionSelf': '¿Desde qué cuenta harás tus gastos?',
   'orderCard.spendingAccountQuestionNamed': '¿Desde qué cuenta hará sus gastos {name}?',
@@ -232,9 +230,8 @@ export const orderCardChoicesDe = {
   'orderCard.formatComparison.online.physical': 'Zahle online mit deinen Kartendaten',
   'orderCard.formatComparison.online.digital': 'Zahle online mit den Daten deiner digitalen Karte',
   'orderCard.step.cardDesign': 'Kartendesign',
-  'orderCard.cardDesignTitle': 'Wähle ein Design',
-  'orderCard.design.next': 'Nächstes Design',
-  'orderCard.design.previous': 'Vorheriges Design',
+  'orderCard.cardDesignTitle': 'Wähle dein Kartendesign',
+  'orderCard.design.standardPrice': '3 GBP',
   'orderCard.design.standardPickerDescription':
     'Mit unserer bekannten grünen Karte kannst du überall zahlen und Geld abheben.',
   'orderCard.design.signaturePickerDescription':
@@ -317,7 +314,7 @@ export const orderCardChoicesDe = {
   'orderCard.format.reasonDetail.other':
     'Zahle vor Ort oder online und hebe bei Bedarf Bargeld ab.',
   'orderCard.design.standardDescription': 'Ideal für alltägliche Ausgaben',
-  'orderCard.design.signatureDescription': 'Ideal für sofortige Online-Zahlungen.',
+  'orderCard.design.digitalDescription': 'Ideal für sofortige Online-Zahlungen.',
   'orderCard.design.signaturePrice': '7 GBP',
   'orderCard.spendingAccountQuestionSelf': 'Von welchem Konto wirst du bezahlen?',
   'orderCard.spendingAccountQuestionNamed': 'Von welchem Konto wird {name} bezahlen?',
@@ -346,9 +343,8 @@ export const orderCardChoicesFr = {
   'orderCard.formatComparison.online.digital':
     'Payez en ligne avec les coordonnées de votre carte numérique',
   'orderCard.step.cardDesign': 'Design de la carte',
-  'orderCard.cardDesignTitle': 'Choisissez un design',
-  'orderCard.design.next': 'Design suivant',
-  'orderCard.design.previous': 'Design précédent',
+  'orderCard.cardDesignTitle': 'Choisissez le design de votre carte',
+  'orderCard.design.standardPrice': '3 GBP',
   'orderCard.design.standardPickerDescription':
     'Notre carte verte emblématique pour payer et retirer de l’argent partout.',
   'orderCard.design.signaturePickerDescription':
@@ -431,7 +427,7 @@ export const orderCardChoicesFr = {
   'orderCard.format.reasonDetail.other':
     'Payez en personne ou en ligne, et retirez des espèces au besoin.',
   'orderCard.design.standardDescription': 'Idéale pour les dépenses quotidiennes',
-  'orderCard.design.signatureDescription': 'Idéale pour les achats en ligne immédiats.',
+  'orderCard.design.digitalDescription': 'Idéale pour les achats en ligne immédiats.',
   'orderCard.design.signaturePrice': '7 GBP',
   'orderCard.spendingAccountQuestionSelf': 'Quel compte utiliserez-vous pour vos dépenses ?',
   'orderCard.spendingAccountQuestionNamed':

@@ -11,15 +11,22 @@ export type CardLArtwork = {
 
 export type OrderCardArtwork = CardLArtwork | { format: 'subscription' }
 
-export function CardL({ artwork }: { artwork: OrderCardArtwork }) {
+export function CardL({
+  artwork,
+  withShadow = true,
+}: {
+  artwork: OrderCardArtwork
+  withShadow?: boolean
+}) {
   if (artwork.format === 'subscription') return <SubscriptionCardArtwork />
 
   const { format, src, width, height, tone } = artwork
   const physical = format === 'physical'
+  const digitalShadow = withShadow ? 'shadow-[0_2px_8px_rgb(14_15_12/12%)]' : ''
 
   return (
-    <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-      {physical && (
+    <span className="pointer-events-none absolute inset-0" aria-hidden="true">
+      {physical && withShadow && (
         <Image
           loading="eager"
           src="/assets/business-card-large/6213e.svg"
@@ -29,11 +36,11 @@ export function CardL({ artwork }: { artwork: OrderCardArtwork }) {
           className="absolute -inset-x-[11.74%] -top-[3.72%] h-auto w-[123.49%] max-w-none!"
         />
       )}
-      <div
+      <span
         className={`absolute inset-0 overflow-hidden rounded-[11px] ${
           physical
             ? "[mask-image:url('/assets/card-details/6bc97.svg'),url('/assets/business-card-large/007e5.svg')] mask-intersect mask-size-[100%_100%] mask-center mask-no-repeat"
-            : 'shadow-[0_2px_8px_rgb(14_15_12/12%)]'
+            : digitalShadow
         }`}
       >
         <Image
@@ -44,7 +51,7 @@ export function CardL({ artwork }: { artwork: OrderCardArtwork }) {
           alt=""
           className={`size-full object-cover ${tone ?? ''}`}
         />
-      </div>
-    </div>
+      </span>
+    </span>
   )
 }
