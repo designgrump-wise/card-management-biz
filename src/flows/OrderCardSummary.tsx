@@ -17,8 +17,7 @@ import type { CardControls } from './OrderCardControls'
 
 const assetPath = '/assets/order-card-summary'
 const guideAssetPath = '/assets/order-card-summary-guide'
-const summaryCardClassName =
-  "px-6! pb-4! [--CardContainer-border-radius:24px]! [--CardWidget-inset:0px] [&_.wds-card-widget__header]:pt-1 [&_.wds-card-widget__title]:font-['Inter:Medium']! [&_.wds-card-widget__title]:text-sm! [&_.wds-card-widget__title]:leading-[19.6px]! [&_.wds-card-widget__title]:font-medium! [&_.wds-card-widget__title]:tracking-[-0.252px]!"
+const summaryCardClassName = '[--CardContainer-border-radius:24px]!'
 const summaryIconSizes = {
   16: '[inline-size:16px]! [block-size:16px]!',
   18: '[inline-size:18px]! [block-size:18px]!',
@@ -358,7 +357,7 @@ export function OrderCardSummary({
         >
           <CardWidget
             spotlight="active"
-            className={`order-card-wallet__front ${artwork ? 'pt-1!' : 'pt-4!'} ${summaryCardClassName}`}
+            className={`order-card-wallet__front ${artwork ? 'pt-1!' : ''} ${summaryCardClassName}`}
             header={{
               title: t('orderCard.summary.spend'),
               as: 'h2',
@@ -417,7 +416,7 @@ export function OrderCardSummary({
         </SummaryWallet>
         <CardWidget
           spotlight="active"
-          className={`pt-4! ${summaryCardClassName}`}
+          className={summaryCardClassName}
           header={{
             title: t('orderCard.summary.controls'),
             as: 'h2',

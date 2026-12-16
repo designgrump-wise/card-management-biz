@@ -2,7 +2,6 @@ import { useRef, useState } from 'react'
 import {
   Button,
   CardContainer,
-  CardWidget,
   Field,
   IconButton,
   Input,
@@ -16,6 +15,7 @@ import {
 import { Cross, Plus } from '@transferwise/icons'
 import { subscriptionCards } from '@shared/data/subscription-cards'
 import { useLanguage } from '../context/Language'
+import { OrderCardSection } from './OrderCardSection'
 
 const frequencies = ['Monthly', 'Daily', 'Per transaction']
 const currencies = [
@@ -40,7 +40,7 @@ const availableVendors = [
 
 // The shared account meter is illustrative and does not change the card limit.
 const previewTeamLimit = { spent: 295_000, total: 1_000_000 }
-const headingClass = "font-['Inter:Semi_Bold'] font-semibold text-[var(--color-content-primary)]"
+const limitContent = "font-['Inter:Regular'] text-base font-normal not-italic leading-6 tracking-[-0.176px]"
 
 export type SpendLimit = {
   id: number
@@ -79,22 +79,10 @@ export function OrderCardLimits({
     onLimitsChange(limits.map((limit) => (limit.id === id ? { ...limit, ...patch } : limit)))
 
   return (
-    <div className="flex min-w-0 flex-col gap-8 font-['Inter:Regular'] text-base font-normal not-italic leading-6 tracking-[-0.176px]">
+    <div className="flex min-w-0 flex-col gap-8">
       {showVendorLock && (
-        <CardWidget
-          as="section"
-          spotlight="active"
-          header={{
-            title: (
-              <span id="order-card-vendor-title" className={headingClass}>
-                Vendor lock
-              </span>
-            ),
-            as: 'h2',
-          }}
-          aria-labelledby="order-card-vendor-title"
-        >
-          <div>
+        <OrderCardSection titleId="order-card-vendor-title" title="Vendor lock">
+          <div className={limitContent}>
             <Field
               id="order-card-vendor"
               className="m-0!"
@@ -130,38 +118,14 @@ export function OrderCardLimits({
               </div>
             </Field>
           </div>
-        </CardWidget>
+        </OrderCardSection>
       )}
 
-      <CardWidget
-        as="section"
-        spotlight="active"
-        className="[--CardWidget-header-spacing:8px]"
-        header={
-          isTeamOrder
-            ? undefined
-            : {
-                title: (
-                  <span id="order-card-spend-title" className={headingClass}>
-                    Set a spending limit
-                  </span>
-                ),
-                as: 'h2',
-              }
-        }
-        aria-labelledby={
-          isTeamOrder ? 'order-card-spending-limits-title' : 'order-card-spend-title'
-        }
+      <OrderCardSection
+        titleId={isTeamOrder ? 'order-card-spending-limits-title' : 'order-card-spend-title'}
+        title={isTeamOrder ? 'Spending limits' : 'Set a spending limit'}
       >
-        <div className="flex min-w-0 flex-col items-start gap-4">
-          {isTeamOrder && (
-            <h2
-              id="order-card-spending-limits-title"
-              className="np-text-body-large-bold m-0! text-[var(--color-content-primary)]!"
-            >
-              Spending limits
-            </h2>
-          )}
+        <div className={`flex min-w-0 flex-col items-start gap-4 ${limitContent}`}>
           {!isTeamOrder && (
             <p className="m-0! text-sm text-[var(--color-content-secondary)]">
               {isSelf
@@ -264,7 +228,9 @@ export function OrderCardLimits({
             </Button>
           )}
           <div className="w-full border-t border-[var(--color-border-neutral)] pt-6">
-            <h3 className={`m-0! text-sm! ${headingClass}`}>Overall account limit</h3>
+            <h3 className="m-0! font-['Inter:Semi_Bold'] text-sm! font-semibold text-[var(--color-content-primary)]">
+              Overall account limit
+            </h3>
             <p className="mt-1! mb-0! text-sm text-[var(--color-content-secondary)]">
               Spending on this card also counts towards the limit shared by your whole team.
             </p>
@@ -273,7 +239,7 @@ export function OrderCardLimits({
             </p>
           </div>
         </div>
-      </CardWidget>
+      </OrderCardSection>
       <p className="sr-only">This prototype previews card setup only. No cards will be ordered.</p>
       <Modal
         open={dialog === 'account'}

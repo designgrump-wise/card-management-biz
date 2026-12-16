@@ -1,14 +1,6 @@
 import { useId, useState } from 'react'
 import Image from '@/components/PrototypeImage'
-import {
-  AvatarView,
-  Body,
-  CardContainer,
-  Link,
-  ListItem,
-  Modal,
-  Tag,
-} from '@transferwise/components'
+import { AvatarView, Body, Link, ListItem, Modal, Tag } from '@transferwise/components'
 import {
   Bank,
   Boxes,
@@ -29,6 +21,7 @@ import { GROUP_IDS } from '@shared/data/account-registry'
 import { creditAccount, creditAvailable } from '@shared/data/credit-account'
 import { useLanguage } from '../context/Language'
 import type { CardFormat } from './OrderCardDesign'
+import { OrderCardSection } from './OrderCardSection'
 
 const assetPath = '/assets/order-card-choices'
 const formats = [
@@ -82,8 +75,6 @@ export type SpendingAccount = {
 
 const sectionChoice =
   'min-w-0 rounded-[var(--radius-medium)]! border-0! bg-[#fafafa]! p-0! shadow-none! before:inset-x-0! before:rounded-[inherit]! [&_.wds-list-item-gridWrapper]:block! [&_.wds-list-item-view]:flex! [&_.wds-list-item-view]:h-full [&_.wds-list-item-view]:items-center! [&_.wds-list-item-view]:gap-[var(--size-12)]! [&_.wds-list-item-view]:px-[var(--size-16)]! [&_.wds-list-item-view]:py-[var(--oc-choice-padding-y,var(--size-12))]! [&_.wds-list-item-media]:flex! [&_.wds-list-item-media]:shrink-0 [&_.wds-list-item-body]:block! [&_.wds-list-item-body]:min-w-0 [&_.wds-list-item-body]:flex-1 [&_.wds-list-item-control-wrapper]:flex!'
-const sectionCard = 'gap-6 p-6!'
-const sectionCardHeading = 'np-text-body-large-bold m-0! text-[var(--color-content-primary)]!'
 const choiceGrid = 'grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2'
 const featuredChoice = `${sectionChoice} has-checked:bg-[var(--color-background-neutral)]! [&_.wds-list-item-title]:font-semibold! [&_.wds-list-item-subtitle]:mt-1`
 
@@ -262,20 +253,15 @@ export function CardTypeChoices({
   const id = useId()
   return (
     <div className="flex flex-col">
-      <CardContainer
-        as="section"
-        spotlight="active"
-        className={sectionCard}
-        aria-labelledby={`${id}-type-title`}
-      >
-        <div className="flex items-center justify-between gap-4">
-          <h2 id={`${id}-type-title`} className={sectionCardHeading}>
-            {t('orderCard.step.cardType')}
-          </h2>
+      <OrderCardSection
+        titleId={`${id}-type-title`}
+        title={t('orderCard.step.cardType')}
+        action={
           <Link onClick={onShowComparison} aria-haspopup="dialog">
             {t('orderCard.compare')}
           </Link>
-        </div>
+        }
+      >
         <div role="radiogroup" aria-labelledby={`${id}-type-title`} className={choiceGrid}>
           {(['debit', 'credit'] as const).map((type) => (
             <ListItem
@@ -295,21 +281,17 @@ export function CardTypeChoices({
             />
           ))}
         </div>
-      </CardContainer>
+      </OrderCardSection>
       <div
         inert={cardType === 'credit' ? '' : undefined}
         className="grid grid-rows-[1fr] transition-[grid-template-rows,opacity,visibility] duration-300 inert:invisible inert:grid-rows-[0fr] inert:overflow-hidden inert:opacity-0 motion-reduce:transition-none"
       >
         <div className="min-h-0 min-w-0">
-          <CardContainer
-            as="section"
-            spotlight="active"
-            className={`${sectionCard} mt-4`}
-            aria-labelledby={`${id}-account-title`}
+          <OrderCardSection
+            titleId={`${id}-account-title`}
+            title={t('orderCard.summaryAccount')}
+            className="mt-4"
           >
-            <h2 id={`${id}-account-title`} className={sectionCardHeading}>
-              {t('orderCard.summaryAccount')}
-            </h2>
             {accounts.length ? (
               <SpendingAccountChoices
                 accounts={accounts}
@@ -322,7 +304,7 @@ export function CardTypeChoices({
                 {t('orderCard.noSpendingAccounts')}
               </Body>
             )}
-          </CardContainer>
+          </OrderCardSection>
         </div>
       </div>
     </div>
@@ -503,15 +485,7 @@ export function CardUseChoices({
   const suggestedFormat = CARD_USES.find((option) => option.id === use)?.recommendedFormat
   return (
     <div className="flex flex-col gap-4">
-      <CardContainer
-        as="section"
-        spotlight="active"
-        className={sectionCard}
-        aria-labelledby={`${id}-use`}
-      >
-        <h2 id={`${id}-use`} className={sectionCardHeading}>
-          {t('orderCard.step.cardUse')}
-        </h2>
+      <OrderCardSection titleId={`${id}-use`} title={t('orderCard.step.cardUse')}>
         <div role="radiogroup" aria-labelledby={`${id}-use`} className={choiceGrid}>
           {CARD_USES.map(({ id: option, icon: Icon, colors, labelKey }) => (
             <ListItem
@@ -539,21 +513,16 @@ export function CardUseChoices({
             />
           ))}
         </div>
-      </CardContainer>
-      <CardContainer
-        as="section"
-        spotlight="active"
-        className={sectionCard}
-        aria-labelledby={`${id}-format`}
-      >
-        <div className="flex items-center justify-between gap-4">
-          <h2 id={`${id}-format`} className={sectionCardHeading}>
-            {t('orderCard.cardFormatQuestion')}
-          </h2>
+      </OrderCardSection>
+      <OrderCardSection
+        titleId={`${id}-format`}
+        title={t('orderCard.cardFormatQuestion')}
+        action={
           <Link onClick={() => setCompare(true)} aria-haspopup="dialog">
             {t('orderCard.compare')}
           </Link>
-        </div>
+        }
+      >
         <div role="radiogroup" aria-labelledby={`${id}-format`} className={choiceGrid}>
           {formats.map(({ id: option, icon }) => {
             const unavailable = use === 'subscriptions' && option === 'physical'
@@ -608,17 +577,12 @@ export function CardUseChoices({
             )
           })}
         </div>
-      </CardContainer>
+      </OrderCardSection>
       {format === 'physical' && designPermissions && (
-        <CardContainer
-          as="section"
-          spotlight="active"
-          className={sectionCard}
-          aria-labelledby={`${id}-design`}
+        <OrderCardSection
+          titleId={`${id}-design`}
+          title={t('orderCard.cardDesignQuestion')}
         >
-          <h2 id={`${id}-design`} className={sectionCardHeading}>
-            {t('orderCard.cardDesignQuestion')}
-          </h2>
           <div role="group" aria-labelledby={`${id}-design`} className={choiceGrid}>
             {(['standard', 'signature'] as const).map((design) => {
               const checked = designPermissions.designs.includes(design)
@@ -661,7 +625,7 @@ export function CardUseChoices({
               )
             })}
           </div>
-        </CardContainer>
+        </OrderCardSection>
       )}
       <CardFormatComparison open={compare} onClose={() => setCompare(false)} />
     </div>

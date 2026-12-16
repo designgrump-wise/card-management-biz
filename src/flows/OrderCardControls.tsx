@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 import Image from '@/components/PrototypeImage'
-import { Button, CardWidget, Field, Input, ListItem } from '@transferwise/components'
+import { Button, Field, Input, ListItem } from '@transferwise/components'
 import { Atm, Card, Contactless } from '@transferwise/icons'
 import { useLanguage } from '../context/Language'
+import { OrderCardSection } from './OrderCardSection'
 
 const assetPath = '/assets/order-card-controls'
 
@@ -66,30 +67,6 @@ function ControlRow({
   )
 }
 
-function ControlCard({ title, id, children }: { title: string; id: string; children: ReactNode }) {
-  return (
-    <CardWidget
-      as="section"
-      spotlight="active"
-      aria-labelledby={id}
-      className="rounded-3xl! px-[23px]! py-[15px]! [--CardWidget-inset:0px] [&_.wds-card-widget__header]:pt-1"
-      header={{
-        as: 'h2',
-        title: (
-          <span
-            id={id}
-            className="font-['Inter:Medium'] text-sm font-medium not-italic leading-[19.6px] tracking-[-0.252px]"
-          >
-            {title}
-          </span>
-        ),
-      }}
-    >
-      {children}
-    </CardWidget>
-  )
-}
-
 export function OrderCardControls({
   controls,
   onToggle,
@@ -110,10 +87,10 @@ export function OrderCardControls({
   const { t } = useLanguage()
 
   return (
-    <div className="flex min-w-0 flex-col gap-8 font-['Inter:Regular'] text-base font-normal not-italic leading-6 tracking-[-0.176px]">
+    <div className="flex min-w-0 flex-col gap-8">
       {isSubscription && (
-        <ControlCard title={t('orderCard.controls.label')} id="order-card-basics-title">
-          <div className="flex flex-col items-start gap-4 pb-2">
+        <OrderCardSection titleId="order-card-basics-title" title={t('orderCard.controls.label')}>
+          <div className="flex flex-col items-start gap-4 pb-2 font-['Inter:Regular'] text-base font-normal not-italic leading-6 tracking-[-0.176px]">
             <p className="m-0! text-sm text-[var(--color-content-secondary)]">
               {t('orderCard.controls.labelDescription')}
             </p>
@@ -135,9 +112,12 @@ export function OrderCardControls({
               </Button>
             )}
           </div>
-        </ControlCard>
+        </OrderCardSection>
       )}
-      <ControlCard title={t('orderCard.controls.groupTitle')} id="order-card-controls-title">
+      <OrderCardSection
+        titleId="order-card-controls-title"
+        title={t('orderCard.controls.groupTitle')}
+      >
         <ul className="m-0! list-none p-0!">
           {!isSubscription && (
             <ControlRow
@@ -163,9 +143,12 @@ export function OrderCardControls({
             />
           )}
         </ul>
-      </ControlCard>
+      </OrderCardSection>
 
-      <ControlCard title={t('orderCard.controls.advanced')} id="order-card-advanced-title">
+      <OrderCardSection
+        titleId="order-card-advanced-title"
+        title={t('orderCard.controls.advanced')}
+      >
         <ul className="m-0! list-none p-0!">
           {hasPhysicalControls && (
             <>
@@ -205,7 +188,7 @@ export function OrderCardControls({
             onChange={() => onToggle('non3dPayments')}
           />
         </ul>
-      </ControlCard>
+      </OrderCardSection>
       <p className="sr-only">This prototype previews card setup only. No cards will be ordered.</p>
     </div>
   )
