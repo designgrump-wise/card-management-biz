@@ -9,11 +9,13 @@
     "test": "node --test src/lib/*.test.mjs"
   },
   "dependencies": {
+    "@react-three/drei": "9.122.0",
+    "@react-three/fiber": "8.18.0",
     "@transferwise/formatting": "^2.13.5",
     "@transferwise/icons": "^4.1.0",
     "@transferwise/neptune-tokens": "^8.20.3",
     "@transferwise/neptune-validation": "^3.3.3",
-    "@wise/art": "^2.29.0",
+    "@wise/art": "2.32.0",
     "@wise/components-theming": "^1.10.1",
     "prop-types": "^15.8.1",
     "react-intl": "^6.8.9",
@@ -21,7 +23,8 @@
     "@transferwise/components": "46.168.2",
     "framer-motion": "^12.38.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "three": "0.164.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.0.0",
